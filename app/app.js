@@ -378,6 +378,12 @@ const state = {
   draft: null,
 };
 
+if (window.EficiaStore) {
+  state.config.apiUrl = '';
+  state.config.secret = '';
+  state.config.pdfKey = '';
+}
+
 const chatLog = document.querySelector('#chatLog');
 const chatForm = document.querySelector('#chatForm');
 const chatInput = document.querySelector('#chatInput');

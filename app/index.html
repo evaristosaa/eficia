@@ -138,21 +138,23 @@
 
   <dialog id="configDialog">
     <form method="dialog" id="configForm">
-      <h2>Configuracion</h2>
-      <label>Apps Script URL<input name="apiUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
-      <label>APP_SECRET<input name="secret" type="password"></label>
-      <label>Clave de Render para PDF<input name="pdfKey" type="password" autocomplete="off"></label>
+      <h2>Configuración</h2>
+      <div hidden aria-hidden="true">
+        <label>Apps Script URL<input name="apiUrl"></label>
+        <label>APP_SECRET<input name="secret" type="password"></label>
+        <label>Clave de Render para PDF<input name="pdfKey" type="password" autocomplete="off"></label>
+        <button type="button" id="testConfigBtn">Probar conexión heredada</button>
+        <button type="button" id="copyConfigLinkBtn">Copiar configuración heredada</button>
+      </div>
       <button type="button" class="secondary" id="chooseXmlFolderBtn">Elegir carpeta del asistente CE³X</button>
       <p id="xmlFolderConfigStatus" role="status"></p>
       <p class="dialog-help">Elige la carpeta donde se ejecuta el asistente local. Cada expediente tendrá una carpeta con su nombre y referencia. Dentro se guardan el CEX, el XML y el PDF de cada emisión.</p>
       <fieldset><legend>Técnico certificador por defecto</legend><div id="technicianConfigFields"></div>
       </fieldset>
       <p id="sharedConfigStatus" role="status"></p>
-      <p>Sin conexión configurada, los expedientes se guardan en este navegador. Con Google Sheets se usa el archivo compartido; los datos locales no se trasladan automáticamente.</p>
+      <p class="dialog-help">Los expedientes se sincronizan automáticamente en la nube privada de EficIA.</p>
       <div class="form-actions">
-        <button type="submit">Guardar config</button>
-        <button type="button" class="secondary" id="testConfigBtn">Probar conexión</button>
-        <button type="button" class="secondary" id="copyConfigLinkBtn">Copiar enlace config</button>
+        <button type="submit">Guardar configuración</button>
         <button type="button" class="secondary" id="closeConfigBtn">Cerrar</button>
       </div>
     </form>
@@ -336,7 +338,7 @@
   <script src="estimation-model.js?v=20261106-window"></script>
   <script src="review-model.js?v=20261106-window"></script>
   <script src="workspace.js?v=20261108-certificate-versions"></script>
-  <script src="app.js?v=20261208-supabase"></script>
+  <script src="app.js?v=20261208-supabase2"></script>
   <script src="estimation-ui.js?v=20261108-report-preflight"></script>
   <script src="references-ui.js?v=20261106-window"></script>
   <script src="review-ui.js?v=20261106-window"></script>
