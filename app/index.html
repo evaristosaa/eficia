@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store">
+  <title>EficIA · Certificación energética</title>
+  <link rel="stylesheet" href="styles.css?v=20261113-informes-fv">
+  <link rel="stylesheet" href="workspace.css?v=20261103-ce3x32">
+</head>
+<body>
+  <aside class="workspace-nav" aria-label="Navegación principal">
+    <a class="workspace-logo" href="index.html"><span class="logo-mark" aria-hidden="true">E</span><span>Efic<b>IA</b></span></a>
+    <span class="nav-caption">ESPACIO DE TRABAJO</span>
+    <button id="workspaceHome" class="nav-item current" type="button"><span aria-hidden="true">▦</span> Expedientes</button>
+    <button id="captureToggle" class="nav-item" type="button" aria-expanded="false" aria-controls="capturePanel"><span aria-hidden="true">◌</span> Captura de visita</button>
+    <button id="workspaceSettings" class="nav-item" type="button"><span aria-hidden="true">⚙</span> Configuración</button>
+    <button id="reportBtn" class="nav-item" type="button"><span aria-hidden="true">▤</span> Generar PDF</button>
+    <div class="nav-bottom"><span class="version-dot"></span> Preparado para CE³X 3.2<small>Del inmueble al certificado.</small></div>
+  </aside>
+  <header class="topbar">
+    <div>
+      <p class="breadcrumb">EFICIA <span>/</span> MI ESCRITORIO</p>
+      <h1>Expedientes</h1>
+    </div>
+    <div class="actions">
+      <span id="authUser" class="auth-user" hidden></span>
+      <span id="storageMode" class="storage-mode">Este navegador</span>
+      <button id="newBtn" type="button"><span aria-hidden="true">＋</span> Nuevo expediente</button>
+      <button id="configBtn" type="button" class="secondary">Conexión</button>
+    </div>
+  </header>
+  <div id="syncAlert" class="sync-alert" hidden></div>
+
+  <main class="app-shell">
+    <section id="capturePanel" class="panel capture-panel" aria-label="Captura por chat">
+      <div class="panel-header">
+        <div>
+          <span class="eyebrow">EN LA VISITA</span><h2>Captura de datos</h2>
+          <p id="activeRecordText">Sin expediente abierto.</p>
+        </div>
+      </div>
+      <div class="active-expedient">
+        <label>
+          <span>Selecciona expediente para el chat</span>
+          <select id="activeRecordSelect"></select>
+        </label>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <textarea id="chatInput" rows="4" placeholder="Ej: superficie útil habitable 149.40, ventilación del inmueble 0.63, demanda diaria ACS 120, cliente Juan Pérez"></textarea>
+        <div class="chat-actions">
+          <button type="submit">Enviar</button>
+          <button id="voiceBtn" type="button" class="secondary">Dictar</button>
+        </div>
+      </form>
+      <div id="chatLog" class="chat-log" aria-live="polite"></div>
+    </section>
+
+    <section class="panel right-panel" aria-label="Expedientes y detalle editable">
+      <div id="listView" class="list-view">
+        <div class="workspace-stats" aria-label="Estado de los expedientes">
+          <button type="button" class="stat-card" data-filter="all"><span>Total expedientes</span><strong id="totalCount">0</strong><small>Tu cartera de trabajo <span>↗</span></small></button>
+          <button type="button" class="stat-card" data-filter="PENDIENTE_DATOS"><span>En curso</span><strong id="progressCount">0</strong><small><i class="dot blue"></i> Recogida de datos</small></button>
+          <button type="button" class="stat-card" data-filter="COMPLETA"><span>Datos completos</span><strong id="completeCount">0</strong><small><i class="dot green"></i> Datos completos</small></button>
+          <button type="button" class="stat-card" data-filter="CERTIFICADO_GENERADO"><span>CEX, XML y PDF disponibles</span><strong id="pdfCount">0</strong></button>
+        </div>
+        <div class="panel-header">
+          <div>
+            <h2>Mis expedientes</h2>
+            <p id="statusSummary">0 expedientes</p>
+          </div>
+          <div class="list-filters">
+            <select id="statusFilter" aria-label="Filtrar expedientes por estado">
+              <option value="all">Todos los estados</option>
+              <option value="PENDIENTE_DATOS">En curso</option>
+              <option value="COMPLETA">Datos completos</option>
+              <option value="CERTIFICADO_GENERADO">CEX, XML y PDF disponibles</option>
+            </select>
+            <input id="searchInput" type="search" placeholder="Dirección, referencia o cliente…" aria-label="Buscar expedientes">
+          </div>
+        </div>
+        <div id="expedientList" class="expedient-list"></div>
+      </div>
+
+      <div id="detailView" class="detail-view" hidden>
+        <div class="detail-toolbar">
+          <button id="backToListBtn" type="button" class="secondary">Volver a la lista</button>
+          <div class="detail-actions">
+            <button id="saveDetailBtn" type="submit" form="detailForm">Guardar detalle</button>
+            <button id="reviewDataBtn" type="button" class="secondary" title="Consulta qué campos vienen de Catastro o del CEX y cuáles has comprobado">Revisión de datos</button>
+            <button id="catastroBtn" type="button" class="secondary">Traer Catastro</button>
+            <button id="catastroMapBtn" type="button" class="secondary" title="Abrir la cartografía del Catastro">Cartografía Catastro</button>
+            <button id="catastro3dBtn" type="button" class="secondary" title="Abrir el Visor 3D del Catastro">Visor3D Catastro</button>
+            <button id="autoEnvelopeBtn" type="button" class="secondary" hidden>Autocompletar envolvente</button>
+            <button id="autoSystemsBtn" type="button" class="secondary" hidden>Autocompletar instalaciones</button>
+            <button id="copyDataBtn" type="button" class="secondary">Copiar datos</button>
+            <button id="deleteRecordBtn" type="button" class="danger">Eliminar expediente</button>
+            <button id="downloadJsonBtn" type="button" class="secondary" hidden>Descargar JSON</button>
+            <button id="downloadCexBtn" type="button" class="secondary">Exportar a CE³X 3.2</button>
+            <button id="issueDesktopReportBtn" type="button" hidden>Generar XML y PDF</button>
+            <button id="collectDesktopXmlBtn" type="button" class="secondary" hidden>Recoger XML de CE³X</button>
+          </div>
+        </div>
+        <p id="detailSaveStatus" class="export-note" role="status"></p>
+        <label class="report-no-improvements" hidden><input id="issueWithoutImprovements" type="checkbox"> Confirmo que esta emisión no incluye conjuntos de mejora</label>
+        <button type="button" id="openCertificateFolder" onclick="openCertificateFolder()" hidden>Abrir carpeta del expediente</button>
+        <p id="desktopReportFlow" class="export-note" aria-live="polite" hidden></p>
+        <p id="desktopXmlStatus" class="export-note" role="status" hidden></p>
+
+        <div class="record-head">
+          <div>
+            <h2 id="recordTitle">Detalle del expediente</h2>
+            <p id="recordSubtitle">Selecciona o crea una referencia.</p>
+          </div>
+          <span id="recordBadge" class="badge">BORRADOR</span>
+        </div>
+
+        <p class="export-note">Exportación residencial · Revisa y recalcula el expediente en CE³X 3.2 antes de emitir el certificado.</p>
+        <nav id="sectionTabs" class="tabs" aria-label="Secciones CE3X"></nav>
+        <form id="detailForm">
+          <div id="sectionFields" class="section-fields"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="certificateFolderDialog" aria-labelledby="certificateFolderTitle">
+    <h2 id="certificateFolderTitle">Archivos del expediente</h2>
+    <p id="certificateFolderPath"></p>
+    <p id="certificateFolderFiles"></p>
+    <form method="dialog"><button>Cerrar</button></form>
+  </dialog>
+  <dialog id="operationDialog" aria-labelledby="operationTitle" aria-describedby="operationMessage">
+    <h2 id="operationTitle"></h2>
+    <p id="operationMessage" role="status" aria-live="polite"></p>
+    <div class="form-actions"><button id="closeOperationBtn" type="button" hidden>Aceptar</button></div>
+  </dialog>
+
+  <dialog id="configDialog">
+    <form method="dialog" id="configForm">
+      <h2>Configuracion</h2>
+      <label>Apps Script URL<input name="apiUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <label>APP_SECRET<input name="secret" type="password"></label>
+      <label>Clave de Render para PDF<input name="pdfKey" type="password" autocomplete="off"></label>
+      <button type="button" class="secondary" id="chooseXmlFolderBtn">Elegir carpeta del asistente CE³X</button>
+      <p id="xmlFolderConfigStatus" role="status"></p>
+      <p class="dialog-help">Elige la carpeta donde se ejecuta el asistente local. Cada expediente tendrá una carpeta con su nombre y referencia. Dentro se guardan el CEX, el XML y el PDF de cada emisión.</p>
+      <fieldset><legend>Técnico certificador por defecto</legend><div id="technicianConfigFields"></div>
+      </fieldset>
+      <p id="sharedConfigStatus" role="status"></p>
+      <p>Sin conexión configurada, los expedientes se guardan en este navegador. Con Google Sheets se usa el archivo compartido; los datos locales no se trasladan automáticamente.</p>
+      <div class="form-actions">
+        <button type="submit">Guardar config</button>
+        <button type="button" class="secondary" id="testConfigBtn">Probar conexión</button>
+        <button type="button" class="secondary" id="copyConfigLinkBtn">Copiar enlace config</button>
+        <button type="button" class="secondary" id="closeConfigBtn">Cerrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="copyDataDialog">
+    <form method="dialog" id="copyDataForm">
+      <h2>Copiar datos</h2>
+      <label>Expediente origen<select name="sourceId" id="copySourceSelect"></select></label>
+      <p>Se copiarán Envolvente térmica e Instalaciones al expediente abierto.</p>
+      <p id="copyDataStatus" class="dialog-status" role="status" aria-live="polite"></p>
+      <div class="form-actions">
+        <button type="submit">Guardar copia</button>
+        <button type="button" class="secondary" id="closeCopyDataBtn">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="newRecordDialog">
+    <form method="dialog" id="newRecordForm">
+      <h2>Nuevo expediente</h2>
+      <fieldset class="new-record-options">
+        <legend>Elige una única forma de cargarlo</legend>
+        <label class="new-record-option">
+          <input type="radio" name="newRecordMode" value="catastro" checked>
+          <span>
+            <strong>Introducir referencia catastral</strong>
+          </span>
+        </label>
+        <label class="new-record-option">
+          <input type="radio" name="newRecordMode" value="cex">
+          <span>
+            <strong>Cargar .cex local</strong>
+          </span>
+        </label>
+      </fieldset>
+      <label id="newRecordReferenceField">Referencia catastral
+        <input name="reference" inputmode="latin" maxlength="20" autocomplete="off" placeholder="20 caracteres">
+      </label>
+      <label id="newRecordFileField" hidden>Archivo .cex
+        <input name="cexFile" type="file" accept=".cex,application/octet-stream">
+      </label>
+      <p id="newRecordHelp" class="dialog-help">Se creará el expediente y se consultará Catastro automáticamente.</p>
+      <p id="newRecordStatus" class="dialog-status" role="status" aria-live="polite" hidden></p>
+      <div class="form-actions">
+        <button type="submit" id="createNewRecordBtn"><span class="button-spinner" aria-hidden="true"></span><span id="createNewRecordBtnLabel">Crear expediente</span></button>
+        <button type="button" class="secondary" id="closeNewRecordBtn">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reportDialog" aria-labelledby="reportTitle">
+    <form id="reportForm">
+      <span class="eyebrow">INFORME DE CERTIFICACIÓN</span>
+      <h2 id="reportTitle">Del XML al PDF</h2>
+      <p class="dialog-help">Selecciona el XML que has generado en CE³X 3.2. El generador oficial validará sus datos y creará el informe.</p>
+      <label>Certificado en XML<input name="xmlFile" type="file" accept=".xml,application/xml,text/xml" required></label>
+      <p class="dialog-help">¿Tienes un CEX? Ábrelo y calcula el expediente en CE³X 3.2; después genera su XML. El CEX por sí solo no sustituye ese cálculo.</p>
+      <p id="reportStatus" class="report-status" role="status" aria-live="polite"></p>
+      <p id="cloudReportHelp" hidden>Al generar el PDF se enviará el XML a Render. El servicio puede tardar en arrancar. La clave se toma de Configuración.</p>
+      <a id="cloudReportLink" class="button-link" href="https://ce3x-pdf-prueba.onrender.com/" target="_blank" rel="noopener noreferrer" hidden>Abrir generador web de PDF</a>
+      <div class="form-actions"><button id="generateReportBtn" type="submit">Generar y descargar PDF</button><button id="closeReportBtn" type="button" class="secondary">Cerrar</button></div>
+    </form>
+  </dialog>
+  <dialog id="referencesDialog" aria-labelledby="referencesTitle">
+    <form id="referencesForm">
+      <span class="eyebrow">IDENTIFICACIÓN DEL EDIFICIO</span>
+      <h2 id="referencesTitle">Referencias catastrales</h2>
+      <p class="dialog-help">Introduce una referencia de 20 caracteres por línea. La primera será la principal; puedes cambiar el orden, añadir o retirar referencias.</p>
+      <label>Referencias del expediente<textarea id="referenceListInput" rows="6" spellcheck="false" autocomplete="off"></textarea></label>
+      <p id="referencesStatus" class="dialog-status" role="status" aria-live="polite"></p>
+      <div class="form-actions"><button id="saveReferencesBtn" type="submit">Guardar referencias</button><button id="closeReferencesBtn" type="button" class="secondary">Cancelar</button></div>
+    </form>
+  </dialog>
+  <dialog id="estimationDialog" aria-labelledby="estimationTitle">
+    <form id="estimationForm">
+      <span class="eyebrow">INSTALACIONES · CE³X 3.2</span>
+      <h2 id="estimationTitle">Parámetros y rendimiento</h2>
+      <p class="dialog-help">Guarda los parámetros de los equipos importados y recalcula sus rendimientos. Esta función no calcula la calificación energética del edificio.</p>
+      <label>Equipo<select id="estimationEquipment"></select></label>
+      <fieldset id="estimationFields" class="estimation-fields"></fieldset>
+      <p id="estimationStatus" class="report-status" role="status" aria-live="polite"></p>
+      <div class="form-actions"><button id="calculateEstimationBtn" type="submit">Recalcular y guardar</button><button id="saveEstimationBtn" type="button" class="secondary">Guardar parámetros</button><button id="closeEstimationBtn" type="button" class="secondary">Cerrar</button></div>
+    </form>
+  </dialog>
+  <dialog id="reviewDialog" aria-labelledby="reviewTitle">
+    <div class="review-dialog-content">
+      <span class="eyebrow">CALIDAD DE LOS DATOS</span>
+      <h2 id="reviewTitle">Origen y revisión de datos</h2>
+      <p>Comprueba cada dato o tabla con la documentación del expediente. Esta revisión es una declaración del usuario; no calcula ni valida la calificación energética.</p>
+      <p id="reviewSummary" role="status"></p>
+      <div class="review-list" id="reviewList"></div>
+      <form id="reviewCheckForm" hidden>
+        <h3 id="reviewFieldTitle"></h3><p id="reviewValuePreview"></p><p id="reviewFieldEvidence"></p>
+        <label>Comprobado por<input id="reviewBy" maxlength="120" required></label>
+        <label>Documento o cálculo de referencia<input id="reviewDocument" maxlength="500" required></label>
+        <label class="review-attestation"><input id="reviewAttested" type="checkbox" required>He contrastado el dato o la tabla con esa referencia.</label>
+        <div class="form-actions"><button type="submit">Guardar comprobación</button><button type="button" class="secondary" id="reviewUncheckBtn">Marcar pendiente</button></div>
+      </form>
+      <p id="reviewStatus" class="dialog-status" role="status"></p>
+      <div class="form-actions"><button id="closeReviewBtn" type="button" class="secondary">Cerrar</button></div>
+    </div>
+  </dialog>
+  <dialog id="solarDialog" aria-labelledby="solarTitle">
+    <form id="solarForm">
+      <span class="eyebrow">ENVOLVENTE TÉRMICA</span>
+      <h2 id="solarTitle">Protecciones solares</h2>
+      <p class="dialog-help">Edita voladizos y retranqueos. Los factores se calculan en el navegador y se incorporan al CEX. El cálculo energético completo del edificio sigue siendo necesario.</p>
+      <label>Aplicar a<select id="solarWindow"></select></label>
+      <p id="solarOrientation"></p>
+      <p class="dialog-help">Medidas en metros: L es el vuelo horizontal; D, la separación vertical entre el hueco y el voladizo; H, la altura del hueco; W, su anchura; R, la profundidad del retranqueo. Si hay retranqueo, mide L desde el centro del acristalamiento.</p>
+      <div id="solarFields"></div>
+      <p id="solarPreview" role="status" aria-live="polite"></p>
+      <p id="solarStatus" class="dialog-status" role="status"></p>
+      <div class="form-actions"><button id="saveSolarBtn" type="submit">Guardar protecciones</button><button id="closeSolarBtn" type="button" class="secondary">Cerrar</button></div>
+    </form>
+  </dialog>
+  <dialog id="windowDialog" aria-labelledby="windowTitle">
+    <form id="windowForm" novalidate>
+      <span class="eyebrow">ENVOLVENTE TÉRMICA</span>
+      <h2 id="windowTitle">Propiedades térmicas de huecos</h2>
+      <label>Aplicar a<select id="windowSelector"></select></label>
+      <label>Modo de definición<select id="windowMode"><option>Conocidas</option><option>Estimadas</option></select></label>
+      <p class="dialog-help">Conocidas: introduce valores respaldados por documentación o ensayos. Estimadas: elige vidrio y marco para calcular sus valores. Completa el porcentaje de marco y su absortividad en la tabla.</p>
+      <fieldset id="windowKnownFields"><legend>Valores de la ventana antes de añadir doble ventana</legend>
+        <label>U vidrio (W/m²K)<input data-window-value="uVidrio" inputmode="decimal"></label>
+        <label>g vidrio (0–1)<input data-window-value="gVidrio" inputmode="decimal"></label>
+        <label>U marco (W/m²K)<input data-window-value="uMarco" inputmode="decimal"></label>
+      </fieldset>
+      <fieldset id="windowEstimatedFields" hidden><legend>Características observadas</legend>
+        <label>Tipo de vidrio<select id="windowGlass"></select></label>
+        <label>Tipo de marco<select id="windowFrame"></select></label>
+      </fieldset>
+      <label class="solar-enabled"><input id="windowDouble" type="checkbox">Doble ventana</label>
+      <p class="dialog-help">Doble ventana significa dos ventanas paralelas en el mismo hueco. Es distinto de un acristalamiento doble. Esta opción aplica la corrección de CE³X; no calcula la calificación energética del edificio.</p>
+      <p id="windowPreview" role="status" aria-live="polite"></p>
+      <p id="windowStatus" class="dialog-status" role="status"></p>
+      <div class="form-actions"><button id="saveWindowBtn" type="submit">Guardar propiedades</button><button id="closeWindowBtn" type="button" class="secondary">Cerrar</button></div>
+    </form>
+  </dialog>
+
+  <section id="authGate" class="auth-gate" aria-label="Acceso a EficIA" hidden>
+    <div class="auth-card">
+      <p class="auth-brand">EficIA</p>
+      <h2>Certificación energética asistida</h2>
+      <div class="auth-tabs"><button type="button" data-auth-panel="signin">Entrar</button><button type="button" data-auth-panel="signup">Crear cuenta</button></div>
+      <form id="signInForm" class="auth-view" data-auth-view="signin">
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Entrar en EficIA</button>
+        <div class="auth-divider">o</div><button id="googleLogin" type="button" class="secondary">Continuar con Google</button>
+      </form>
+      <form id="signUpForm" class="auth-view" data-auth-view="signup" hidden>
+        <label>Nombre<input name="firstName" autocomplete="given-name" required></label>
+        <label>Apellidos<input name="lastName" autocomplete="family-name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Contraseña<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+        <button type="submit">Crear cuenta</button>
+      </form>
+      <form id="profileForm" class="auth-view" data-auth-view="profile" hidden>
+        <h2>Completa tu perfil</h2><p class="dialog-help">Solo lo necesario para identificarte en los expedientes.</p>
+        <label>Nombre<input name="firstName" autocomplete="given-name" required></label>
+        <label>Apellidos<input name="lastName" autocomplete="family-name" required></label>
+        <label>Teléfono<input name="phone" type="tel" autocomplete="tel"></label>
+        <button type="submit">Guardar y continuar</button><button id="authSignOut" type="button" class="secondary">Salir</button>
+      </form>
+      <p id="authStatus" class="auth-status" role="status"></p>
+    </div>
+  </section>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="window-model.js?v=20261108-window-bulk"></script>
+  <script src="solar-tables.js?v=20261106-window"></script>
+  <script src="solar-model.js?v=20261108-solar-bulk"></script>
+  <script src="reports.js?v=20261107-issue-flow"></script>
+  <script src="cex-import.js?v=20261113-fotovoltaica-mensual"></script>
+  <script src="ce3x-locations.js?v=20261111-building-data"></script>
+  <script src="cex-32.js?v=20261113-fotovoltaica-mensual"></script>
+  <script src="estimation-model.js?v=20261106-window"></script>
+  <script src="review-model.js?v=20261106-window"></script>
+  <script src="workspace.js?v=20261108-certificate-versions"></script>
+  <script src="app.js?v=20261113-informes-fv"></script>
+  <script src="estimation-ui.js?v=20261108-report-preflight"></script>
+  <script src="references-ui.js?v=20261106-window"></script>
+  <script src="review-ui.js?v=20261106-window"></script>
+  <script src="solar-ui.js?v=20261108-solar-bulk"></script>
+  <script src="window-ui.js?v=20261108-solar-bulk"></script>
+</body>
+</html>
+
+
+
+
+
