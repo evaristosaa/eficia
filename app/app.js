@@ -510,12 +510,14 @@ function alias(path, aliases) {
 async function loadRecords() {
   try {
     clearSyncAlert();
-    if (state.config.apiUrl) {
+    if (window.EficiaStore) {
+      state.records = (await window.EficiaStore.list()).map(normalizeRecord);
+    } else if (state.config.apiUrl) {
       const response = await api({ action: 'list' });
       state.records = (response.items || []).map(normalizeRecord);
     } else {
       state.records = loadLocalWorkspace();
-      showSyncAlert('Modo local: los expedientes se guardan solo en este navegador. Configura Google Sheets para trabajar entre dispositivos.');
+      showSyncAlert('Modo local temporal: inicia sesión para guardar y sincronizar tus expedientes en EficIA.');
     }
 
     ensureCasa37Record();
@@ -726,12 +728,13 @@ function renderAll() {
 }
 
 function renderStorageMode() {
-  const usingSheet = Boolean(state.config.apiUrl);
-  storageMode.textContent = usingSheet ? 'Google Sheets' : 'Este navegador';
-  storageMode.className = 'storage-mode ' + (usingSheet ? 'sheet' : 'local');
-  storageMode.title = usingSheet
-    ? 'Los expedientes se guardan en Google Sheets mediante Apps Script.'
-    : 'Guardado local en este navegador. No se sincroniza con otros dispositivos.';
+  const usingEficiaCloud = Boolean(window.EficiaStore);
+  const usingLegacySheet = !usingEficiaCloud && Boolean(state.config.apiUrl);
+  storageMode.textContent = usingEficiaCloud ? 'Nube EficIA' : (usingLegacySheet ? 'Google Sheets (legado)' : 'Este navegador');
+  storageMode.className = 'storage-mode ' + (usingEficiaCloud || usingLegacySheet ? 'sheet' : 'local');
+  storageMode.title = usingEficiaCloud
+    ? 'Los expedientes se guardan de forma privada en Supabase con control de acceso.'
+    : (usingLegacySheet ? 'Conexión heredada con Google Sheets.' : 'Guardado local temporal en este navegador.');
 }
 
 function showSyncAlert(text) {
@@ -746,6 +749,7 @@ function clearSyncAlert() {
 
 function sheetErrorHelp(error) {
   const message = String(error && error.message ? error.message : error);
+  if (window.EficiaStore) return 'No se pudo sincronizar con la nube EficIA: ' + message;
   if (/No autorizado/i.test(message)) {
     return 'Google Sheet responde, pero dice “No autorizado”. Revisa que el APP_SECRET de Config coincida exactamente con el del Apps Script y, si cambiaste el código, publica una nueva versión de la implementación web.';
   }
@@ -2142,9 +2146,10 @@ async function persistRecord(record,options={}) {
 
   await prepareReviewWrite(next,FLAT_FIELDS.map(item=>item.path),options,now);
 
-  if (!state.config.apiUrl) return saveLocalWorkspace(next);
-
-  const saved = (await api({ action: 'save', item: next })).item;
+  let saved;
+  if (window.EficiaStore) saved = await window.EficiaStore.save(next);
+  else if (!state.config.apiUrl) return saveLocalWorkspace(next);
+  else saved = (await api({ action: 'save', item: next })).item;
 
   const normalized = normalizeRecord(saved);
   upsertRecord(normalized);
@@ -2166,22 +2171,27 @@ async function persistRecordPatch(record, changedPaths, options = {}) {
 
   changedPaths=await prepareReviewWrite(next,changedPaths,options,now);
 
-  if (!state.config.apiUrl) return saveLocalWorkspace(next);
-
   const dataPatch = {};
   changedPaths.forEach(path => {
     dataPatch[path] = clone(next.data[path]);
   });
 
-  const saved = (await api({
-    action: 'patch',
-    id: next.id,
-    referenciaCatastral: next.referenciaCatastral,
-    item: compactRecordForPatch(next, dataPatch),
-    dataPatch,
-  })).item;
-
-  const verified = options.skipVerification ? null : await verifyPatchSaved(next.id, dataPatch);
+  let saved;
+  let verified = null;
+  if (window.EficiaStore) {
+    saved = await window.EficiaStore.save(next);
+  } else if (!state.config.apiUrl) {
+    return saveLocalWorkspace(next);
+  } else {
+    saved = (await api({
+      action: 'patch',
+      id: next.id,
+      referenciaCatastral: next.referenciaCatastral,
+      item: compactRecordForPatch(next, dataPatch),
+      dataPatch,
+    })).item;
+    verified = options.skipVerification ? null : await verifyPatchSaved(next.id, dataPatch);
+  }
   const normalized = normalizeRecord(verified || saved);
   upsertRecord(normalized);
   state.selectedId = normalized.id;
@@ -2248,37 +2258,36 @@ function compactRecordForPatch(record, dataPatch) {
 async function deleteSelectedRecord() {
   const record = selectedRecord();
   if (!record || !record.id) return;
-  if (!state.config.apiUrl) {
-    addChatMessage('assistant', 'Configura Google Sheet antes de eliminar. Esta app ya no borra expedientes locales.');
+  if (!window.EficiaStore && !state.config.apiUrl) {
+    addChatMessage('assistant', 'Inicia sesión antes de eliminar expedientes sincronizados.');
     return;
   }
   const label = recordLabel(record);
-  const confirmed = window.confirm(`Vas a eliminar el expediente "${label}" de ${state.config.apiUrl ? 'Google Sheets' : 'este navegador'}. ¿Seguimos?`);
+  const confirmed = window.confirm(`Vas a eliminar el expediente "${label}" de ${window.EficiaStore ? 'EficIA' : 'Google Sheets'}. ¿Seguimos?`);
   if (!confirmed) return;
 
   try {
-    if (!state.config.apiUrl) {
-      const remaining = state.records.filter(item => item.id !== record.id);
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(remaining));
-      state.records = remaining; state.selectedId = remaining[0]?.id || ''; state.rightView = 'list'; renderAll(); return;
-    }
-    const deleteRequest = {
-      action: 'delete',
-      id: record.id,
-      referenciaCatastral: valueAt(record, 'admin.localizacion.referenciaCatastral'),
-    };
-    try {
-      await api(deleteRequest);
-    } catch (error) {
-      const confirmed = await recoverConfirmedDelete(deleteRequest);
-      if (!confirmed) throw error;
+    if (window.EficiaStore) {
+      await window.EficiaStore.remove(record.id);
+    } else {
+      const deleteRequest = {
+        action: 'delete',
+        id: record.id,
+        referenciaCatastral: valueAt(record, 'admin.localizacion.referenciaCatastral'),
+      };
+      try {
+        await api(deleteRequest);
+      } catch (error) {
+        const confirmed = await recoverConfirmedDelete(deleteRequest);
+        if (!confirmed) throw error;
+      }
     }
 
     state.records = state.records.filter(item => item.id !== record.id);
     state.selectedId = state.records[0]?.id || '';
     state.activeChatId = state.records.find(item => inferStatus(item) !== 'COMPLETA')?.id || '';
     state.rightView = 'list';
-    window.location.reload();
+    renderAll();
   } catch (error) {
     showSyncAlert(sheetErrorHelp(error));
     addChatMessage('assistant', 'No he podido eliminar el expediente: ' + error.message);
