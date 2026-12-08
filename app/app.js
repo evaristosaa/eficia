@@ -2575,8 +2575,8 @@ async function loadCatastroForSelected() {
 async function loadCatastroForRecord(sourceRecord, options = {}) {
   let record = sourceRecord;
   if (!record) return;
-  if (!state.config.apiUrl) {
-    addChatMessage('assistant', 'Configura Google Sheet antes de consultar Catastro. Esta app ya no trabaja con expedientes locales.');
+  if (!window.EficiaStore && !state.config.apiUrl) {
+    addChatMessage('assistant', 'Inicia sesión en EficIA antes de consultar Catastro.');
     return;
   }
   const data = Object.assign({}, record.data);
@@ -2593,7 +2593,7 @@ async function loadCatastroForRecord(sourceRecord, options = {}) {
     return;
   }
 
-  addChatMessage('assistant', 'Consulto Catastro desde Apps Script para evitar bloqueos CORS del navegador.');
+  addChatMessage('assistant', 'Consulto directamente la Sede Electrónica del Catastro.');
   try {
     const rawPatch = await fetchCatastroPatch(reference);
     const catastroPatch = emptyOnlyPatch(record, rawPatch);
@@ -2670,7 +2670,9 @@ async function saveCatastroCompletion(record, rawPatch, options = {}) {
 }
 
 async function fetchCatastroPatch(reference) {
-  const catastroItem = (await api({ action: 'catastro', reference })).item || {};
+  const catastroItem = window.EficiaStore
+    ? await browserCatastroData(reference)
+    : ((await api({ action: 'catastro', reference })).item || {});
   if (!hasUsefulCatastroData(catastroItem)) {
     throw new Error(catastroItem.error || 'Catastro no ha devuelto datos del inmueble.');
   }
@@ -2685,7 +2687,7 @@ async function fetchCatastroPatch(reference) {
         if (hasValue(value)) rawPatch[path] = value;
       });
     } catch (error) {
-      // Apps Script remains the normal path; direct Catastro is only a fallback.
+      // La consulta principal ya aporta los datos básicos; los detalles adicionales son opcionales.
     }
   }
   await addGeneratedSituationPlan(rawPatch);
