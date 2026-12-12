@@ -2670,9 +2670,14 @@ async function saveCatastroCompletion(record, rawPatch, options = {}) {
 }
 
 async function fetchCatastroPatch(reference) {
-  const catastroItem = window.EficiaStore
-    ? await browserCatastroData(reference)
-    : ((await api({ action: 'catastro', reference })).item || {});
+  let catastroItem;
+  if (window.EficiaStore) {
+    const browserItem = await browserCatastroData(reference);
+    const streetViewItem = await supabaseStreetViewData(reference, browserItem);
+    catastroItem = {...browserItem, ...streetViewItem};
+  } else {
+    catastroItem = ((await api({ action: 'catastro', reference })).item || {});
+  }
   if (!hasUsefulCatastroData(catastroItem)) {
     throw new Error(catastroItem.error || 'Catastro no ha devuelto datos del inmueble.');
   }
@@ -2694,6 +2699,21 @@ async function fetchCatastroPatch(reference) {
   if (!Object.keys(rawPatch).length) throw new Error('Catastro no devolvio datos utiles');
   certificateCatastroData.set(reference, certificateItem);
   return rawPatch;
+}
+
+async function supabaseStreetViewData(reference, item) {
+  const x = String(item?.x || '').trim();
+  const y = String(item?.y || '').trim();
+  if (!window.EficiaAuth?.functions || !x || !y) return {};
+  try {
+    const { data, error } = await window.EficiaAuth.functions.invoke('street-view', {
+      body: { reference, x, y },
+    });
+    if (error || !String(data?.image || '').startsWith('data:image/')) return {};
+    return { imagenEdificio: data.image };
+  } catch {
+    return {};
+  }
 }
 
 function hasUsefulCatastroData(item) {
