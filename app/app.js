@@ -562,8 +562,8 @@ function updateNewRecordMode() {
   newRecordReferenceField.hidden = !catastroMode;
   newRecordFileField.hidden = catastroMode;
   newRecordHelp.textContent = catastroMode
-    ? 'Se creará el expediente y se consultará Catastro automáticamente.'
-    : 'Se copiarán al expediente los datos que existan dentro del archivo .cex.';
+    ? 'EficIA consultará Catastro, completará los datos disponibles y marcará claramente las estimaciones.'
+    : 'EficIA importará los datos existentes del archivo sin sustituir el cálculo oficial de CE³X.';
 }
 
 function setNewRecordLoading(loading, message = '') {
@@ -1024,19 +1024,18 @@ function renderDetail() {
       sectionFields.append(note);
     }
     if(sectionItem.id==='admin'&&groupItem.id==='localizacion') {
-      const tools=document.createElement('div');tools.className='reference-tools';
+      const tools=document.createElement('details');tools.className='reference-tools advanced-record-tools';
       let count=0;
       try{count=cex32ReferenceList(data).filter(Boolean).length;}catch{}
-      tools.innerHTML='<button type="button" class="secondary" data-open-references>Gestionar referencias catastrales</button><p>'+count+' referencia'+(count===1?'':'s')+' en el expediente. La primera es la principal.</p>';
-      if (normalizeText(data['admin.localizacion.provincia']).trim() === 'sevilla' &&
-          normalizeText(data['admin.localizacion.localidad']).trim() === 'sevilla') {
-        const protection = document.createElement('a');
-        protection.href = 'https://sig.urbanismosevilla.org/InicioIDE.aspx';
-        protection.target = '_blank';
-        protection.rel = 'noopener noreferrer';
-        protection.textContent = 'Consultar protección en Urbanismo de Sevilla';
-        tools.append(protection);
-      }
+      const summary=document.createElement('summary');
+      summary.textContent=count>1?'Referencias vinculadas · '+count:'Opciones avanzadas del inmueble';
+      const content=document.createElement('div');content.className='advanced-record-tools-content';
+      const manage=document.createElement('button');manage.type='button';manage.className='secondary';manage.dataset.openReferences='';
+      manage.textContent=count>1?'Editar referencias vinculadas':'Añadir otra referencia catastral';
+      const help=document.createElement('p');
+      help.textContent='Úsalo solo cuando un mismo certificado incluya varias fincas, locales o parcelas. La referencia del formulario seguirá siendo la principal.';
+      content.append(manage,help);tools.append(summary,content);
+      if(count>1)tools.open=true;
       fieldset.appendChild(tools);
     }
   });
@@ -2828,7 +2827,12 @@ function renderCertificateCatastroProposal(record) {
   note.textContent = estimatedUsefulSurface
     ? `Superficie útil estimada: ${estimatedUsefulSurface} m² (80% de la construida residencial). Está marcada como estimación hasta confirmarla con medición o documentación.`
     : 'Catastro no publica la superficie útil. Confírmala con medición o documentación, junto con el ensayo de estanqueidad.';
-  panel.append(note);
+  const sourceMap = document.createElement('div');
+  sourceMap.className = 'catastro-source-map';
+  sourceMap.innerHTML = '<span><b>Catastro</b> dirección, uso, año, superficie construida, plano y fachada</span>'
+    + '<span><b>Deducido</b> clima, normativa, plantas y superficie útil estimada</span>'
+    + '<span><b>Revisión técnica</b> protección, geometría, envolvente e instalaciones</span>';
+  panel.append(note, sourceMap);
   for (const [key, value] of pending) {
     const confirm = document.createElement('button');
     confirm.type = 'button';
@@ -2879,10 +2883,6 @@ function catastroPatchFromData(item) {
     'admin.localizacion.localidad': localidad,
     'admin.localizacion.codigoPostal': codigoPostal,
     'admin.localizacion.usoEdificio': residentialUse ? 'Residencial privado' : '',
-    'admin.cliente.direccion': address,
-    'admin.cliente.provincia': provincia,
-    'admin.cliente.localidad': localidad,
-    'admin.cliente.codigoPostal': codigoPostal,
     'generales.datos.anioConstruccion': item.anioConstruccion || '',
     'generales.datos.normativaVigente': normativaVigenteDesdeAnio(item.anioConstruccion),
     'generales.datos.tipoEdificio': residentialUse ? 'Vivienda individual' : '',
