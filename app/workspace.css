@@ -423,3 +423,88 @@ html[data-theme="dark"] .badge.CERTIFICADO_GENERADO {
   }
   .auth-theme-toggle .theme-label { display: none; }
 }
+
+/* New-expedient chooser and low-noise advanced cadastral options. */
+#newRecordDialog {
+  width: min(680px, calc(100vw - 28px));
+}
+
+.new-record-option,
+.new-record-option-check {
+  transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, opacity .18s ease, transform .18s ease;
+}
+
+.advanced-record-tools {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding-top: 4px;
+}
+
+.advanced-record-tools summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+  list-style-position: outside;
+  width: fit-content;
+}
+
+.advanced-record-tools summary:hover {
+  color: var(--brand-dark);
+}
+
+.advanced-record-tools-content {
+  align-items: center;
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: auto minmax(0, 1fr);
+  margin-top: 10px;
+  padding: 12px;
+}
+
+.advanced-record-tools-content button {
+  white-space: nowrap;
+}
+
+.advanced-record-tools-content p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.catastro-source-map {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+.catastro-source-map span {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  display: grid;
+  font-size: 11px;
+  gap: 3px;
+  line-height: 1.45;
+  padding: 10px;
+}
+
+.catastro-source-map b {
+  color: var(--text);
+  font-size: 10px;
+  letter-spacing: .35px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 760px) {
+  .new-record-option { min-height: 96px; }
+  .advanced-record-tools-content { grid-template-columns: 1fr; }
+  .advanced-record-tools-content button { width: 100%; }
+  .catastro-source-map { grid-template-columns: 1fr; }
+}

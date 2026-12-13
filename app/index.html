@@ -194,18 +194,24 @@
     <form method="dialog" id="newRecordForm">
       <h2>Nuevo expediente</h2>
       <fieldset class="new-record-options">
-        <legend>Elige una única forma de cargarlo</legend>
+        <legend>¿Cómo quieres empezar?</legend>
         <label class="new-record-option">
           <input type="radio" name="newRecordMode" value="catastro" checked>
-          <span>
-            <strong>Introducir referencia catastral</strong>
+          <span class="new-record-option-icon" aria-hidden="true">⌂</span>
+          <span class="new-record-option-copy">
+            <strong>Desde Catastro</strong>
+            <small>Introduce la referencia y EficIA completará los datos disponibles.</small>
           </span>
+          <span class="new-record-option-check" aria-hidden="true">✓</span>
         </label>
         <label class="new-record-option">
           <input type="radio" name="newRecordMode" value="cex">
-          <span>
-            <strong>Cargar .cex local</strong>
+          <span class="new-record-option-icon cex" aria-hidden="true">CEX</span>
+          <span class="new-record-option-copy">
+            <strong>Importar archivo CE³X</strong>
+            <small>Recupera los datos existentes de un expediente local.</small>
           </span>
+          <span class="new-record-option-check" aria-hidden="true">✓</span>
         </label>
       </fieldset>
       <label id="newRecordReferenceField">Referencia catastral
