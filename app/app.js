@@ -3512,6 +3512,32 @@ function renderDesktopReportFlow(id) {
     ? 'Informe · ' + result.stage
     : saved ? 'Informe · CEX, XML y PDF disponibles'
     : 'Expediente → Revisión técnica → Cálculo CE³X → XML → PDF';
+  renderCe3xProcessGuide(result, saved);
+}
+
+function renderCe3xProcessGuide(result, saved) {
+  const guide = document.querySelector('#ce3xProcessGuide');
+  if (!guide) return;
+  const steps = [...guide.querySelectorAll('[data-ce3x-step]')];
+  steps.forEach(step => step.classList.remove('complete', 'current'));
+  const output = result?.output || (saved ? 'CERTIFICADO_GENERADO' : '');
+  let completed = 0;
+  let message = 'Siguiente paso: revisar los datos del expediente y generar el CEX.';
+  if (output === 'CEX_GENERADO') {
+    completed = 1;
+    message = 'CE³X está calculando el expediente y preparando el XML 3.0.';
+  } else if (output === 'XML_GENERADO') {
+    completed = 2;
+    message = 'XML recibido. EficIA está generando el PDF con el conversor oficial.';
+  } else if (output === 'CERTIFICADO_GENERADO' || saved) {
+    completed = 3;
+    message = 'CEX, XML y PDF disponibles. Revísalos antes de presentar y firmar en la Junta.';
+  }
+  steps.forEach((step, index) => {
+    if (index < completed) step.classList.add('complete');
+    else if (index === completed) step.classList.add('current');
+  });
+  document.querySelector('#ce3xProcessStatus').textContent = message;
 }
 
 function readDesktopRating(xml) {
@@ -3808,6 +3834,7 @@ async function runDesktopXmlPass({record, job, name, sidecar, ready, issuePdf, a
         const documentXml = new DOMParser().parseFromString(await file.text(), 'application/xml');
         if (documentXml.documentElement.localName === 'DatosEnergeticosDelEdificio' &&
             !documentXml.doctype && !documentXml.getElementsByTagName('parsererror').length) {
+          assertCurrentCertificateXml(documentXml);
           return {file, documentXml};
         }
       } catch (error) {

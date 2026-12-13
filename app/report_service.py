@@ -71,6 +71,10 @@ def generate_report(xml_bytes):
         raise ReportError('El archivo no es un XML válido.')
     if root.tag.rsplit('}', 1)[-1] != 'DatosEnergeticosDelEdificio':
         raise ReportError('El XML no contiene un certificado energético de edificio.')
+    version = (root.attrib.get('version') or '').strip()
+    if version != '3.0':
+        detail = f'versión {version}' if version else 'una versión no identificada'
+        raise ReportError(f'El XML es {detail}. Genera un XML 3.0 con CE3X 3.2 actualizado.')
     status = report_status()
     if not status['available']:
         raise ReportError(status['message'], 503)

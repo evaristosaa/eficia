@@ -50,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
     busy = true; submit.disabled = true; close.disabled = true;
     status.textContent = 'Validando el XML y generando el PDF. Puede tardar hasta dos minutos…';
     try {
+      assertCurrentCertificateXml(new DOMParser().parseFromString(await file.text(), 'application/xml'));
       const pdf = await generateCertificatePdf(file);
       const name = file.name.replace(/\.xml$/i,'') + '.pdf';
       downloadBlob(pdf,name);
@@ -62,6 +63,18 @@ document.addEventListener('DOMContentLoaded', () => {
     finally { busy = false; submit.disabled = false; close.disabled = false; }
   });
 });
+
+function assertCurrentCertificateXml(xml) {
+  if (xml.documentElement?.localName !== 'DatosEnergeticosDelEdificio' || xml.querySelector('parsererror')) {
+    throw new Error('Selecciona un XML válido de certificación energética.');
+  }
+  const version = xml.documentElement.getAttribute('version')?.trim();
+  if (version !== '3.0') {
+    throw new Error(`El XML es ${version ? 'versión ' + version : 'de una versión no identificada'}. ` +
+      'Abre el CEX con CE³X 3.2 actualizado y vuelve a generar un XML 3.0.');
+  }
+  return xml;
+}
 
 async function generateCertificatePdf(file) {
   const cloud = location.hostname === 'evaristosaa.github.io';

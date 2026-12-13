@@ -20,7 +20,7 @@
     })();
   </script>
   <link rel="stylesheet" href="styles.css?v=20261213-modern-ui">
-  <link rel="stylesheet" href="workspace.css?v=20261213-dark-mode">
+  <link rel="stylesheet" href="workspace.css?v=20261213-ce3x-guide">
 </head>
 <body>
   <aside class="workspace-nav" aria-label="Navegación principal">
@@ -123,6 +123,45 @@
         <button type="button" id="openCertificateFolder" onclick="openCertificateFolder()" hidden>Abrir carpeta del expediente</button>
         <p id="desktopReportFlow" class="export-note" aria-live="polite" hidden></p>
         <p id="desktopXmlStatus" class="export-note" role="status" hidden></p>
+
+        <section id="ce3xProcessGuide" class="ce3x-process-guide" aria-labelledby="ce3xProcessTitle">
+          <div class="ce3x-process-heading">
+            <div>
+              <span class="eyebrow">EMISIÓN DEL CERTIFICADO</span>
+              <h3 id="ce3xProcessTitle">Cómo trabaja EficIA con CE³X</h3>
+            </div>
+            <span class="ce3x-version-badge">CE³X 3.2 · XML 3.0</span>
+          </div>
+          <ol class="ce3x-process-steps">
+            <li data-ce3x-step="cex">
+              <span class="ce3x-step-number">1</span>
+              <div><strong>EficIA prepara el CEX</strong><small>Reúne los datos revisados y crea un archivo nativo de CE³X 3.2.</small></div>
+            </li>
+            <li data-ce3x-step="xml">
+              <span class="ce3x-step-number">2</span>
+              <div><strong>CE³X calcula y genera el XML</strong><small>El asistente local abre el CEX. CE³X realiza la calificación; EficIA no sustituye ese cálculo.</small></div>
+            </li>
+            <li data-ce3x-step="pdf">
+              <span class="ce3x-step-number">3</span>
+              <div><strong>EficIA genera el PDF</strong><small>Recoge el XML 3.0 y utiliza el conversor oficial de CE³X para producir el certificado.</small></div>
+            </li>
+            <li data-ce3x-step="register">
+              <span class="ce3x-step-number">4</span>
+              <div><strong>El certificador lo presenta</strong><small>Revisa XML y PDF, accede a la Junta y firma con su certificado digital mediante AutoFirma.</small></div>
+            </li>
+          </ol>
+          <p class="ce3x-process-status" id="ce3xProcessStatus">Siguiente paso: revisar los datos del expediente y generar el CEX.</p>
+          <details class="ce3x-process-requirements">
+            <summary>Qué debe estar preparado en este equipo</summary>
+            <ul>
+              <li>CE³X 3.2 instalado en Windows.</li>
+              <li>Asistente local de EficIA iniciado y carpeta de trabajo autorizada.</li>
+              <li>Datos técnicos revisados antes de emitir.</li>
+              <li>AutoFirma y certificado digital únicamente para la presentación final en la Junta.</li>
+            </ul>
+            <p>Los archivos CEX, XML y PDF quedan en la carpeta local del expediente. EficIA guarda en la nube el estado y los datos del trabajo, pero no custodia el certificado digital.</p>
+          </details>
+        </section>
 
         <div class="record-head">
           <div>
@@ -358,14 +397,14 @@
   <script src="window-model.js?v=20261108-window-bulk"></script>
   <script src="solar-tables.js?v=20261106-window"></script>
   <script src="solar-model.js?v=20261108-solar-bulk"></script>
-  <script src="reports.js?v=20261107-issue-flow"></script>
+  <script src="reports.js?v=20261213-xml3"></script>
   <script src="cex-import.js?v=20261113-fotovoltaica-mensual"></script>
   <script src="ce3x-locations.js?v=20261111-building-data"></script>
   <script src="cex-32.js?v=20261113-fotovoltaica-mensual"></script>
   <script src="estimation-model.js?v=20261106-window"></script>
   <script src="review-model.js?v=20261106-window"></script>
   <script src="workspace.js?v=20261108-certificate-versions"></script>
-  <script src="app.js?v=20261208-supabase3"></script>
+  <script src="app.js?v=20261213-ce3x-guide"></script>
   <script src="estimation-ui.js?v=20261108-report-preflight"></script>
   <script src="references-ui.js?v=20261106-window"></script>
   <script src="review-ui.js?v=20261106-window"></script>
