@@ -10,8 +10,17 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261209">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261209">
   <link rel="manifest" href="manifest.webmanifest?v=20261209">
-  <link rel="stylesheet" href="styles.css?v=20261113-informes-fv">
-  <link rel="stylesheet" href="workspace.css?v=20261209-logo">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('eficia-theme');
+        const theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=20261213-modern-ui">
+  <link rel="stylesheet" href="workspace.css?v=20261213-dark-mode">
 </head>
 <body>
   <aside class="workspace-nav" aria-label="Navegación principal">
@@ -31,6 +40,9 @@
     <div class="actions">
       <span id="authUser" class="auth-user" hidden></span>
       <span id="storageMode" class="storage-mode">Este navegador</span>
+      <button id="themeToggle" type="button" class="theme-toggle secondary" data-theme-toggle aria-pressed="false" title="Cambiar tema">
+        <span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Modo oscuro</span>
+      </button>
       <button id="newBtn" type="button"><span aria-hidden="true">＋</span> Nuevo expediente</button>
       <button id="configBtn" type="button" class="secondary">Conexión</button>
     </div>
@@ -302,6 +314,9 @@
   </dialog>
 
   <section id="authGate" class="auth-gate" aria-label="Acceso a EficIA">
+    <button id="authThemeToggle" type="button" class="auth-theme-toggle" data-theme-toggle aria-pressed="false">
+      <span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Modo oscuro</span>
+    </button>
     <div class="auth-card">
       <p class="auth-brand"><img src="assets/icon-192.png?v=20261209" alt=""><span>EficIA</span></p>
       <h2>Certificación energética asistida</h2>
@@ -330,6 +345,7 @@
     </div>
   </section>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="theme.js?v=20261213-dark-mode"></script>
   <script src="supabase-config.js"></script>
   <script src="auth.js?v=20261208-supabase"></script>
   <script src="supabase-store.js?v=20261208-supabase"></script>

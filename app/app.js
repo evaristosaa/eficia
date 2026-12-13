@@ -4,6 +4,7 @@ const LOCAL_BACKUP_KEY = 'ce3x-captura-local-backups';
 const LOCAL_DATA_KEYS = [LOCAL_KEY, LOCAL_BACKUP_KEY];
 const WRITE_ACTIONS = ['save', 'patch', 'delete', 'markGenerated'];
 const CASA37_REFERENCE = '__sin_expediente_de_ejemplo__';
+const CATASTRO_USEFUL_AREA_RATIO = 0.80;
 const TECHNICIAN_PATH_PREFIX = 'admin.tecnico.';
 const CAMINOS_QUALIFICATION = 'Ingeniería de Caminos, Canales y Puertos';
 const TECHNICIAN_QUALIFICATIONS = [
@@ -2636,13 +2637,22 @@ function catastroAutocompletionPatch(currentData, catastroPatch) {
 function catastroReviewSources(paths, catastroPatch) {
   const inferred = new Set([
     'admin.localizacion.usoEdificio', 'generales.datos.normativaVigente', 'generales.datos.tipoEdificio',
-    'generales.definicion.superficieUtilHabitable', 'generales.definicion.numeroPlantasHabitables',
+    'generales.definicion.superficieUtilHabitable', 'generales.definicion.superficieUtilCertificada',
+    'generales.definicion.numeroPlantasHabitables', 'generales.definicion.plantasSobreRasante',
+    'generales.definicion.plantasBajoRasante', 'generales.definicion.numeroViviendas',
     'generales.definicion.alturaLibrePlanta', 'generales.definicion.ventilacionInmueble',
     'generales.definicion.demandaDiariaACS', 'generales.definicion.masaParticionesInternas',
   ]);
   return Object.fromEntries(paths.map(path => {
     if (/^generales\.datos\.zonaClimaticaHE[14]$/.test(path)) {
       return [path, {source: 'estimate', detail: 'Tabla de localidades de CE³X 3.2'}];
+    }
+    if (path === 'generales.definicion.superficieUtilHabitable' || path === 'generales.definicion.superficieUtilCertificada') {
+      return [path, {source: 'estimate', detail: 'Estimación inicial: 80% de la superficie construida residencial de Catastro. Confirmar con medición o documentación.'}];
+    }
+    if (['generales.definicion.plantasSobreRasante', 'generales.definicion.plantasBajoRasante',
+      'generales.definicion.numeroViviendas', 'generales.definicion.numeroPlantasHabitables'].includes(path)) {
+      return [path, {source: 'estimate', detail: 'Deducido de las construcciones y plantas publicadas por Catastro.'}];
     }
     return [path, inferred.has(path) || path.startsWith('admin.cliente.') || !Object.hasOwn(catastroPatch, path) ? 'estimate' : 'catastro'];
   }));
@@ -2810,11 +2820,14 @@ function renderCertificateCatastroProposal(record) {
   const path = key => 'generales.definicion.' + key;
   const proposal = certificateCatastroProposal(item, buildingType);
   const pending = Object.entries(proposal).filter(([key]) => !hasValue(valueAt(record, path(key))));
+  const estimatedUsefulSurface = catastroUsefulSurfaceEstimate(item);
   message.textContent = pending.length
-    ? 'Propuestas de Catastro para revisar. Introduce la superficie útil manualmente.'
-    : 'Catastro no permite proponer valores nuevos para los campos vacíos.';
+    ? 'Quedan datos deducibles de Catastro que aún no se han aplicado.'
+    : 'Los datos directos y deducibles de Catastro se han aplicado automáticamente.';
   const note = document.createElement('p');
-  note.textContent = 'La superficie construida de Catastro no equivale a la útil. Confirma en la visita o en la documentación si hay plantas bajo rasante y si se hizo un ensayo de estanqueidad.';
+  note.textContent = estimatedUsefulSurface
+    ? `Superficie útil estimada: ${estimatedUsefulSurface} m² (80% de la construida residencial). Está marcada como estimación hasta confirmarla con medición o documentación.`
+    : 'Catastro no publica la superficie útil. Confírmala con medición o documentación, junto con el ensayo de estanqueidad.';
   panel.append(note);
   for (const [key, value] of pending) {
     const confirm = document.createElement('button');
@@ -2856,6 +2869,8 @@ function catastroPatchFromData(item) {
   const viviendaFloors = item.plantas || item.numeroPlantas || floorsForUse(item.construcciones, 'VIVIENDA') || (residentialUse ? '1' : '');
   const floorSurfaces = floorSurfaceSummary(item.construcciones, 'VIVIENDA');
   const builtSurface = item.superficieCatastral || viviendaSurface || '';
+  const usefulSurfaceEstimate = catastroUsefulSurfaceEstimate(item);
+  const certificateProposal = certificateCatastroProposal(item, residentialUse ? 'Vivienda individual' : '');
   return compactPatch({
     'admin.localizacion.referenciaCatastral': reference,
     'admin.localizacion.nombreEdificio': address,
@@ -2875,8 +2890,12 @@ function catastroPatchFromData(item) {
     'generales.datos.localidad': localidad,
     'generales.datos.zonaClimaticaHE1': he1,
     'generales.datos.zonaClimaticaHE4': he4,
-    'generales.definicion.superficieUtilHabitable': viviendaSurface || builtSurface,
+    'generales.definicion.superficieUtilHabitable': usefulSurfaceEstimate,
+    'generales.definicion.superficieUtilCertificada': usefulSurfaceEstimate,
     'generales.definicion.numeroPlantasHabitables': viviendaFloors,
+    'generales.definicion.plantasSobreRasante': certificateProposal.plantasSobreRasante || '',
+    'generales.definicion.plantasBajoRasante': certificateProposal.plantasBajoRasante || '',
+    'generales.definicion.numeroViviendas': certificateProposal.numeroViviendas || '',
     'generales.definicion.alturaLibrePlanta': residentialUse ? '2.70' : '',
     'generales.definicion.ventilacionInmueble': residentialUse ? '0.63' : '',
     'generales.definicion.demandaDiariaACS': residentialUse ? '120' : '',
@@ -3069,6 +3088,14 @@ function surfaceForUse(items, useName) {
     .filter(item => normalizeText(item.destino).includes(normalizedUse))
     .reduce((sum, item) => sum + numericCatastroSurface(item.superficie), 0);
   return total > 0 ? String(total) : '';
+}
+
+function catastroUsefulSurfaceEstimate(item) {
+  const residentialBuilt = numericCatastroSurface(item?.superficieVivienda)
+    || numericCatastroSurface(surfaceForUse(item?.construcciones, 'VIVIENDA'))
+    || numericCatastroSurface(item?.superficieCatastral);
+  if (!(residentialBuilt > 0)) return '';
+  return decimalForApp(Math.round(residentialBuilt * CATASTRO_USEFUL_AREA_RATIO * 10) / 10);
 }
 
 function floorsForUse(items, useName) {
