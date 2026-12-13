@@ -13,6 +13,9 @@ Fecha: 2026-12-13
 - Selector de creación rediseñado como tarjetas accesibles, sin radios nativos descolocados.
 - Gestión de varias referencias catastrales relegada a opciones avanzadas.
 - Retirado el enlace genérico de Urbanismo de Sevilla por no aportar una consulta contextual.
+- Guía visible y dinámica del proceso EficIA → CE³X 3.2 → XML 3.0 → PDF → registro en la Junta.
+- Requisitos locales y responsabilidad de la firma explicados sin custodiar el certificado digital.
+- Validación previa a la emisión: XML 2.0 rechazado y XML 3.0 aceptado.
 
 ## Decisión sobre Catastro
 
@@ -24,7 +27,7 @@ Fecha: 2026-12-13
 
 ## Verificación
 
-Ejecutado `tests/design-e2e.spec.mjs`: **15/15 pruebas correctas**.
+Ejecutado `tests/design-e2e.spec.mjs`: **21/21 pruebas correctas**.
 
 - Carga local correcta.
 - Detección, cambio y persistencia del tema.
@@ -32,6 +35,7 @@ Ejecutado `tests/design-e2e.spec.mjs`: **15/15 pruebas correctas**.
 - Deducción automática de plantas y vivienda.
 - Catastro no copia datos del inmueble al domicilio del cliente.
 - Selector de alta y opciones avanzadas verificados.
+- Flujo CEX/XML/PDF, firma del certificador y progreso dinámico verificados.
 - Vista móvil sin desbordamiento horizontal.
 - Sin errores JavaScript.
 
@@ -40,3 +44,4 @@ Capturas:
 - `tests/screenshots/05-dashboard-oscuro.png`
 - `tests/screenshots/06-dashboard-oscuro-movil.png`
 - `tests/screenshots/07-nuevo-expediente-movil.png`
+- `tests/screenshots/08-flujo-ce3x-movil.png`

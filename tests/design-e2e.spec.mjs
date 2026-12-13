@@ -74,6 +74,30 @@ try {
   const appSource = readFileSync(join(process.cwd(), 'app', 'app.js'), 'utf8');
   check('La gestión multirreferencia queda como opción avanzada', appSource.includes('Opciones avanzadas del inmueble'));
   check('Se elimina el enlace genérico de Urbanismo de Sevilla', !appSource.includes('InicioIDE.aspx'));
+  await page.locator('#newRecordDialog').evaluate(dialog => dialog.close());
+  await page.evaluate(() => {
+    document.querySelector('#listView').hidden = true;
+    document.querySelector('#detailView').hidden = false;
+    renderCe3xProcessGuide({output: 'CERTIFICADO_GENERADO'}, null);
+  });
+  check('El flujo explica quién genera cada archivo', await page.locator('#ce3xProcessGuide').innerText().then(text =>
+    text.includes('EficIA prepara el CEX') && text.includes('CE³X calcula y genera el XML') && text.includes('EficIA genera el PDF')));
+  check('El flujo deja la firma en manos del certificador', await page.locator('#ce3xProcessGuide').textContent().then(text =>
+    text.includes('firma con su certificado digital') && text.includes('no custodia el certificado digital')));
+  check('La guía muestra CE³X 3.2 y XML 3.0', await page.locator('.ce3x-version-badge').innerText() === 'CE³X 3.2 · XML 3.0');
+  const xmlVersionValidation = await page.evaluate(() => {
+    const parse = version => new DOMParser().parseFromString(`<DatosEnergeticosDelEdificio version="${version}"/>`, 'application/xml');
+    let oldRejected = false;
+    try { assertCurrentCertificateXml(parse('2.0')); } catch { oldRejected = true; }
+    let currentAccepted = true;
+    try { assertCurrentCertificateXml(parse('3.0')); } catch { currentAccepted = false; }
+    return {oldRejected, currentAccepted};
+  });
+  check('La emisión rechaza XML 2.0 y admite XML 3.0', xmlVersionValidation.oldRejected && xmlVersionValidation.currentAccepted);
+  check('El avance marca tres pasos completados', await page.locator('.ce3x-process-steps li.complete').count() === 3);
+  check('La guía no provoca scroll horizontal en móvil', !await page.evaluate(() =>
+    document.documentElement.scrollWidth > document.documentElement.clientWidth + 5));
+  await page.screenshot({ path: join(shotDir, '08-flujo-ce3x-movil.png'), fullPage: true });
   check('Sin errores JavaScript', pageErrors.length === 0, pageErrors.join(' | '));
 } finally {
   await browser.close();
