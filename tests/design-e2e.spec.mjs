@@ -96,23 +96,32 @@ try {
   const appSource = readFileSync(join(process.cwd(), 'app', 'app.js'), 'utf8');
   check('La gestión multirreferencia queda como opción avanzada', appSource.includes('Opciones avanzadas del inmueble'));
   check('Se elimina el enlace genérico de Urbanismo de Sevilla', !appSource.includes('InicioIDE.aspx'));
+  check('Se elimina la ruta textual que ocupaba espacio', !appSource.includes('Expediente → Revisión técnica → Cálculo CE³X → XML → PDF'));
   await page.locator('#newRecordDialog').evaluate(dialog => dialog.close());
   await page.evaluate(() => {
-    document.querySelector('#listView').hidden = true;
-    document.querySelector('#detailView').hidden = false;
-    renderCe3xProcessGuide({output: 'CERTIFICADO_GENERADO'}, null);
+    const record = normalizeRecord({
+      id: 'test-sticky-detail', estado: 'BORRADOR', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      data: {
+        'admin.localizacion.nombreEdificio': 'Vivienda de prueba',
+        'admin.localizacion.direccion': 'Calle Prueba 4',
+        'admin.informe.fechaVisita': '2026-12-14',
+        'admin.informe.observaciones': 'Inspección visual y mediciones in situ',
+      },
+    });
+    state.records = [record];
+    selectRecord(record, {openDetail: true});
   });
-  const compactGuideBox = await page.locator('#ce3xProcessGuide').boundingBox();
-  check('El estado CE³X queda compacto por defecto', !await page.locator('.ce3x-process-details').getAttribute('open')
-    && compactGuideBox.height < 150, `${Math.round(compactGuideBox.height)} px`);
-  check('La ficha aparece antes que la ayuda de emisión', await page.locator('#recordTitle').evaluate(title =>
-    Boolean(title.compareDocumentPosition(document.querySelector('#ce3xProcessGuide')) & Node.DOCUMENT_POSITION_FOLLOWING)));
-  await page.locator('.ce3x-process-details').evaluate(details => { details.open = true; });
-  check('El flujo explica quién genera cada archivo', await page.locator('#ce3xProcessGuide').innerText().then(text =>
-    text.includes('EficIA prepara el CEX') && text.includes('CE³X calcula y genera el XML') && text.includes('EficIA genera el PDF')));
-  check('El flujo deja la firma en manos del certificador', await page.locator('#ce3xProcessGuide').textContent().then(text =>
-    text.includes('firma con su certificado digital') && text.includes('no custodia el certificado digital')));
-  check('La guía muestra CE³X 3.2 y XML 3.0', await page.locator('#ce3xProcessGuide .ce3x-version-badge').innerText() === 'CE³X 3.2 · XML 3.0');
+  check('La ayuda de emisión desaparece de la ficha', await page.locator('#ce3xProcessGuide').count() === 0);
+  check('El nombre aparece antes de la botonera', await page.locator('#recordTitle').evaluate(title =>
+    Boolean(title.compareDocumentPosition(document.querySelector('.detail-toolbar')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+  check('Todos los epígrafes muestran estado', await page.locator('#sectionTabs .tab[data-completion]').count() === 6
+    && await page.locator('#sectionTabs .tab small').count() === 6);
+  check('Configuración del informe queda completada', await page.locator('.tab[data-completion="done"]').filter({hasText: 'Configuración del informe'}).count() === 1);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(150);
+  const stickyPosition = await page.locator('.detail-sticky-header').boundingBox();
+  check('Cabecera, acciones y epígrafes permanecen fijos', stickyPosition.y >= 57 && stickyPosition.y <= 60, `y=${Math.round(stickyPosition.y)}px`);
+  await page.screenshot({ path: join(shotDir, '11-ficha-sticky-movil.png'), fullPage: false });
   const xmlVersionValidation = await page.evaluate(() => {
     const parse = version => new DOMParser().parseFromString(`<DatosEnergeticosDelEdificio version="${version}"/>`, 'application/xml');
     let oldRejected = false;
@@ -122,10 +131,8 @@ try {
     return {oldRejected, currentAccepted};
   });
   check('La emisión rechaza XML 2.0 y admite XML 3.0', xmlVersionValidation.oldRejected && xmlVersionValidation.currentAccepted);
-  check('El avance marca tres pasos completados', await page.locator('.ce3x-process-steps li.complete').count() === 3);
-  check('La guía no provoca scroll horizontal en móvil', !await page.evaluate(() =>
+  check('La ficha fija no provoca scroll horizontal en móvil', !await page.evaluate(() =>
     document.documentElement.scrollWidth > document.documentElement.clientWidth + 5));
-  await page.screenshot({ path: join(shotDir, '08-flujo-ce3x-movil.png'), fullPage: true });
   check('Sin errores JavaScript', pageErrors.length === 0, pageErrors.join(' | '));
 } finally {
   await browser.close();

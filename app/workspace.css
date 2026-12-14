@@ -910,3 +910,142 @@ html[data-theme="dark"] .badge.CERTIFICADO_GENERADO {
   .guide-faq-grid { grid-template-columns: 1fr; }
   .guide-setup-progress { grid-template-columns: 1fr; }
 }
+
+/* Detail workspace: keep identity, actions and section progress in reach. */
+.detail-view {
+  overflow: visible;
+}
+
+.detail-sticky-header {
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  border-bottom: 1px solid var(--line);
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 8px 20px rgb(23 54 43 / 5%);
+  position: sticky;
+  top: 0;
+  z-index: 24;
+}
+
+.detail-sticky-header .record-head {
+  align-items: center;
+  background: var(--panel);
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 20px 11px;
+}
+
+.detail-sticky-header .record-head h2 {
+  font-size: 19px;
+  line-height: 1.15;
+  margin: 3px 0 0;
+}
+
+.detail-sticky-header .record-head p {
+  font-size: 10px;
+  margin-top: 3px;
+}
+
+.detail-back-link {
+  background: transparent;
+  border: 0;
+  color: var(--brand-dark);
+  font-size: 9px;
+  padding: 0;
+}
+
+.detail-sticky-header .detail-toolbar {
+  display: block;
+  overflow: hidden;
+  padding: 8px 12px;
+}
+
+.detail-sticky-header .detail-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 8px 4px;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.detail-sticky-header .detail-actions button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.detail-sticky-header .tabs {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 0 12px;
+}
+
+.detail-sticky-header .tab {
+  align-items: center;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  min-width: max-content;
+  padding: 9px 11px 8px;
+  text-align: left;
+}
+
+.detail-sticky-header .tab-label {
+  color: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.detail-sticky-header .tab small {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 550;
+  grid-column: 2;
+  line-height: 1.2;
+  margin-top: 2px;
+  text-transform: capitalize;
+}
+
+.detail-sticky-header .tab[data-completion]::before {
+  align-self: center;
+  grid-row: 1 / span 2;
+  margin-inline-end: 7px;
+}
+
+.detail-sticky-header .tab[data-completion="done"] small { color: var(--ok, #23754b); }
+.detail-sticky-header .tab[data-completion="partial"] small { color: var(--warn, #a66a12); }
+.detail-sticky-header .tab[data-completion="missing"] small { color: var(--error, #ad363d); }
+
+.detail-inline-status {
+  background: color-mix(in srgb, var(--brand) 7%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--brand) 18%, var(--line));
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 10px;
+  margin: 12px 20px 0;
+  padding: 9px 11px;
+}
+
+.detail-inline-status:empty { display: none; }
+.section-fields { scroll-margin-top: 178px; }
+
+@media (max-width: 760px) {
+  .detail-sticky-header { top: 58px; }
+  .detail-sticky-header .record-head { padding: 10px 12px 8px; }
+  .detail-sticky-header .record-head > div { min-width: 0; }
+  .detail-sticky-header .record-head h2,
+  .detail-sticky-header .record-head p {
+    max-width: 72vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .detail-sticky-header .record-head h2 { font-size: 16px; }
+  .detail-sticky-header .detail-toolbar { padding: 6px 5px; }
+  .detail-sticky-header .detail-actions { padding-inline: 5px; }
+  .detail-sticky-header .detail-actions button { flex: 0 0 auto; font-size: 9px; padding: 7px 9px; }
+  .detail-sticky-header .tabs { padding: 0 5px; }
+  .detail-sticky-header .tab { padding: 8px 9px 7px; }
+  .detail-inline-status { margin-inline: 12px; }
+  .section-fields { scroll-margin-top: 180px; }
+}

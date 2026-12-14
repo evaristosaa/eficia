@@ -13,15 +13,17 @@ Fecha: 2026-12-14
 - Selector de creación rediseñado como tarjetas accesibles, sin radios nativos descolocados.
 - Gestión de varias referencias catastrales relegada a opciones avanzadas.
 - Retirado el enlace genérico de Urbanismo de Sevilla por no aportar una consulta contextual.
-- Guía visible y dinámica del proceso EficIA → CE³X 3.2 → XML 3.0 → PDF → registro en la Junta.
-- Requisitos locales y responsabilidad de la firma explicados sin custodiar el certificado digital.
+- Guía de usuario independiente con el proceso EficIA → CE³X 3.2 → XML 3.0 → PDF → registro en la Junta.
+- Requisitos locales y responsabilidad de la firma explicados fuera de la ficha de trabajo.
 - Validación previa a la emisión: XML 2.0 rechazado y XML 3.0 aceptado.
 - Sección propia **Guía del usuario** en el menú, enlazable con `#guia`.
 - Separación explícita de funciones disponibles en móvil/tablet y tareas que requieren Windows.
 - Ruta completa del inmueble al registro con etiquetas por dispositivo.
 - Checklist persistente de primera puesta en marcha, accesos directos y seis soluciones rápidas.
-- El bloque de emisión CE³X queda reducido a una franja de estado; los cuatro pasos y requisitos se abren solo cuando el usuario los necesita.
-- La cabecera de la ficha aparece antes de la ayuda de emisión para llegar antes a los campos editables.
+- Eliminado de la ficha el bloque de ayuda de emisión y la ruta textual redundante.
+- Nombre del expediente, botonera y epígrafes agrupados en una cabecera fija durante el desplazamiento.
+- Botonera en una sola fila desplazable para no cubrir la ficha en móvil.
+- Cada epígrafe muestra estado, color y avance: pendiente, en curso o completado.
 
 ## Decisión sobre Catastro
 
@@ -41,9 +43,9 @@ Ejecutado `tests/design-e2e.spec.mjs`: **30/30 pruebas correctas**.
 - Deducción automática de plantas y vivienda.
 - Catastro no copia datos del inmueble al domicilio del cliente.
 - Selector de alta y opciones avanzadas verificados.
-- Flujo CEX/XML/PDF, firma del certificador y progreso dinámico verificados.
+- Validación XML 3.0 y rechazo de XML 2.0 verificados.
 - Navegación a la guía, distinción móvil/ordenador y persistencia del checklist verificadas.
-- Estado CE³X compacto y ficha priorizada en el orden de lectura.
+- Cabecera fija, orden nombre-acciones-epígrafes y estados de las seis secciones verificados.
 - Vista móvil sin desbordamiento horizontal.
 - Sin errores JavaScript.
 
@@ -55,3 +57,4 @@ Capturas:
 - `tests/screenshots/08-flujo-ce3x-movil.png`
 - `tests/screenshots/09-guia-usuario-escritorio.png`
 - `tests/screenshots/10-guia-usuario-movil.png`
+- `tests/screenshots/11-ficha-sticky-movil.png`
