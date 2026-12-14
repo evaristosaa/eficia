@@ -30,12 +30,13 @@
     <button id="captureToggle" class="nav-item" type="button" aria-expanded="false" aria-controls="capturePanel"><span aria-hidden="true">◌</span> Captura de visita</button>
     <button id="workspaceSettings" class="nav-item" type="button"><span aria-hidden="true">⚙</span> Configuración</button>
     <button id="reportBtn" class="nav-item" type="button"><span aria-hidden="true">▤</span> Generar PDF</button>
+    <button id="workspaceGuide" class="nav-item" type="button"><span aria-hidden="true">?</span> Guía del usuario</button>
     <div class="nav-bottom"><span class="version-dot"></span> Preparado para CE³X 3.2<small>Del inmueble al certificado.</small></div>
   </aside>
   <header class="topbar">
     <div>
-      <p class="breadcrumb">EFICIA <span>/</span> MI ESCRITORIO</p>
-      <h1>Expedientes</h1>
+      <p id="pageBreadcrumb" class="breadcrumb">EFICIA <span>/</span> MI ESCRITORIO</p>
+      <h1 id="pageTitle">Expedientes</h1>
     </div>
     <div class="actions">
       <span id="authUser" class="auth-user" hidden></span>
@@ -124,45 +125,6 @@
         <p id="desktopReportFlow" class="export-note" aria-live="polite" hidden></p>
         <p id="desktopXmlStatus" class="export-note" role="status" hidden></p>
 
-        <section id="ce3xProcessGuide" class="ce3x-process-guide" aria-labelledby="ce3xProcessTitle">
-          <div class="ce3x-process-heading">
-            <div>
-              <span class="eyebrow">EMISIÓN DEL CERTIFICADO</span>
-              <h3 id="ce3xProcessTitle">Cómo trabaja EficIA con CE³X</h3>
-            </div>
-            <span class="ce3x-version-badge">CE³X 3.2 · XML 3.0</span>
-          </div>
-          <ol class="ce3x-process-steps">
-            <li data-ce3x-step="cex">
-              <span class="ce3x-step-number">1</span>
-              <div><strong>EficIA prepara el CEX</strong><small>Reúne los datos revisados y crea un archivo nativo de CE³X 3.2.</small></div>
-            </li>
-            <li data-ce3x-step="xml">
-              <span class="ce3x-step-number">2</span>
-              <div><strong>CE³X calcula y genera el XML</strong><small>El asistente local abre el CEX. CE³X realiza la calificación; EficIA no sustituye ese cálculo.</small></div>
-            </li>
-            <li data-ce3x-step="pdf">
-              <span class="ce3x-step-number">3</span>
-              <div><strong>EficIA genera el PDF</strong><small>Recoge el XML 3.0 y utiliza el conversor oficial de CE³X para producir el certificado.</small></div>
-            </li>
-            <li data-ce3x-step="register">
-              <span class="ce3x-step-number">4</span>
-              <div><strong>El certificador lo presenta</strong><small>Revisa XML y PDF, accede a la Junta y firma con su certificado digital mediante AutoFirma.</small></div>
-            </li>
-          </ol>
-          <p class="ce3x-process-status" id="ce3xProcessStatus">Siguiente paso: revisar los datos del expediente y generar el CEX.</p>
-          <details class="ce3x-process-requirements">
-            <summary>Qué debe estar preparado en este equipo</summary>
-            <ul>
-              <li>CE³X 3.2 instalado en Windows.</li>
-              <li>Asistente local de EficIA iniciado y carpeta de trabajo autorizada.</li>
-              <li>Datos técnicos revisados antes de emitir.</li>
-              <li>AutoFirma y certificado digital únicamente para la presentación final en la Junta.</li>
-            </ul>
-            <p>Los archivos CEX, XML y PDF quedan en la carpeta local del expediente. EficIA guarda en la nube el estado y los datos del trabajo, pero no custodia el certificado digital.</p>
-          </details>
-        </section>
-
         <div class="record-head">
           <div>
             <h2 id="recordTitle">Detalle del expediente</h2>
@@ -171,12 +133,139 @@
           <span id="recordBadge" class="badge">BORRADOR</span>
         </div>
 
+        <section id="ce3xProcessGuide" class="ce3x-process-guide compact" aria-labelledby="ce3xProcessTitle">
+          <div class="ce3x-process-heading">
+            <div>
+              <span class="eyebrow">ESTADO DE EMISIÓN</span>
+              <h3 id="ce3xProcessTitle">CE³X y certificado</h3>
+            </div>
+            <span class="ce3x-version-badge">CE³X 3.2 · XML 3.0</span>
+          </div>
+          <p class="ce3x-process-status" id="ce3xProcessStatus">Siguiente paso: revisar los datos del expediente y generar el CEX.</p>
+          <details class="ce3x-process-details">
+            <summary>Ver proceso completo y requisitos</summary>
+            <ol class="ce3x-process-steps">
+              <li data-ce3x-step="cex">
+                <span class="ce3x-step-number">1</span>
+                <div><strong>EficIA prepara el CEX</strong><small>Reúne los datos revisados y crea un archivo nativo de CE³X 3.2.</small></div>
+              </li>
+              <li data-ce3x-step="xml">
+                <span class="ce3x-step-number">2</span>
+                <div><strong>CE³X calcula y genera el XML</strong><small>El asistente local abre el CEX. CE³X realiza la calificación; EficIA no sustituye ese cálculo.</small></div>
+              </li>
+              <li data-ce3x-step="pdf">
+                <span class="ce3x-step-number">3</span>
+                <div><strong>EficIA genera el PDF</strong><small>Recoge el XML 3.0 y utiliza el conversor oficial de CE³X para producir el certificado.</small></div>
+              </li>
+              <li data-ce3x-step="register">
+                <span class="ce3x-step-number">4</span>
+                <div><strong>El certificador lo presenta</strong><small>Revisa XML y PDF, accede a la Junta y firma con su certificado digital mediante AutoFirma.</small></div>
+              </li>
+            </ol>
+            <div class="ce3x-process-requirements">
+              <strong>En el ordenador:</strong> CE³X 3.2, asistente local y carpeta autorizada. AutoFirma y certificado digital solo se usan para la presentación final.
+              <p>Los archivos CEX, XML y PDF quedan en la carpeta local. EficIA guarda en la nube los datos y el estado, pero no custodia el certificado digital.</p>
+            </div>
+          </details>
+        </section>
+
         <p class="export-note">Exportación residencial · Revisa y recalcula el expediente en CE³X 3.2 antes de emitir el certificado.</p>
         <nav id="sectionTabs" class="tabs" aria-label="Secciones CE3X"></nav>
         <form id="detailForm">
           <div id="sectionFields" class="section-fields"></div>
         </form>
       </div>
+    </section>
+
+    <section id="userGuideView" class="user-guide-view" aria-labelledby="userGuideTitle" hidden>
+      <header class="guide-hero">
+        <div>
+          <span class="eyebrow">AYUDA · PASO A PASO</span>
+          <h2 id="userGuideTitle">Guía del usuario</h2>
+          <p>Qué puedes hacer desde cualquier dispositivo y qué pasos necesitan el ordenador Windows con CE³X.</p>
+        </div>
+        <div class="guide-device-state" aria-live="polite">
+          <span id="guideDeviceBadge" class="device-badge">Dispositivo actual</span>
+          <strong id="guideDeviceTitle">Detectando…</strong>
+          <small id="guideDeviceNote"></small>
+        </div>
+      </header>
+
+      <div class="guide-device-grid" aria-label="Funciones disponibles por dispositivo">
+        <article class="guide-device-card mobile-card">
+          <div class="guide-card-heading"><span class="guide-card-icon" aria-hidden="true">▯</span><div><span class="device-tag mobile">MÓVIL O TABLET</span><h3>Visita y gestión diaria</h3></div></div>
+          <p>Ideal para trabajar en el inmueble y completar el expediente sin llevar el portátil.</p>
+          <ul class="guide-check-list">
+            <li>Crear expedientes y consultar Catastro.</li>
+            <li>Ver la fachada disponible en Street View.</li>
+            <li>Capturar datos por formulario, texto o dictado.</li>
+            <li>Añadir cliente, envolvente e instalaciones.</li>
+            <li>Revisar datos y consultar el estado del trabajo.</li>
+            <li>Sincronizar todo con la nube privada de EficIA.</li>
+          </ul>
+          <p class="guide-limit"><strong>No hace en el móvil:</strong> ejecutar CE³X, usar el asistente local, generar el XML oficial ni firmar con AutoFirma.</p>
+        </article>
+
+        <article class="guide-device-card desktop-card">
+          <div class="guide-card-heading"><span class="guide-card-icon" aria-hidden="true">▰</span><div><span class="device-tag desktop">ORDENADOR WINDOWS</span><h3>Cálculo, emisión y registro</h3></div></div>
+          <p>Es obligatorio para los pasos que dependen de programas instalados y de archivos locales.</p>
+          <ul class="guide-check-list">
+            <li>Hacer todo lo disponible en móvil o tablet.</li>
+            <li>Configurar la carpeta del asistente local.</li>
+            <li>Exportar el CEX y abrirlo en CE³X 3.2.</li>
+            <li>Calcular la calificación energética oficial.</li>
+            <li>Generar y recoger el XML 3.0 y el PDF.</li>
+            <li>Presentar en la Junta y firmar con certificado digital.</li>
+          </ul>
+          <p class="guide-limit success"><strong>Consejo:</strong> termina la visita en el móvil y continúa el mismo expediente en el ordenador con la misma cuenta.</p>
+        </article>
+      </div>
+
+      <section class="guide-section" aria-labelledby="guideRouteTitle">
+        <div class="guide-section-heading"><div><span class="eyebrow">RUTA RECOMENDADA</span><h3 id="guideRouteTitle">Del inmueble al registro</h3></div><span class="ce3x-version-badge">CE³X 3.2 · XML 3.0</span></div>
+        <ol class="guide-route">
+          <li><span class="guide-route-number">1</span><div><strong>Crear el expediente</strong><small>Referencia catastral, Catastro y datos del cliente.</small></div><span class="device-tag both">MÓVIL + PC</span></li>
+          <li><span class="guide-route-number">2</span><div><strong>Realizar la visita</strong><small>Geometría, envolvente, instalaciones y evidencias.</small></div><span class="device-tag mobile">MÓVIL RECOMENDADO</span></li>
+          <li><span class="guide-route-number">3</span><div><strong>Revisar los datos</strong><small>Confirma valores estimados y completa lo que falte.</small></div><span class="device-tag both">MÓVIL + PC</span></li>
+          <li><span class="guide-route-number">4</span><div><strong>Calcular en CE³X</strong><small>EficIA prepara el CEX; CE³X realiza el cálculo oficial.</small></div><span class="device-tag desktop">SOLO PC</span></li>
+          <li><span class="guide-route-number">5</span><div><strong>Generar XML y PDF</strong><small>El asistente recoge el XML 3.0 y EficIA genera el PDF.</small></div><span class="device-tag desktop">SOLO PC</span></li>
+          <li><span class="guide-route-number">6</span><div><strong>Presentar en la Junta</strong><small>Revisión final, tasa, AutoFirma, justificante y etiqueta.</small></div><span class="device-tag desktop">SOLO PC</span></li>
+        </ol>
+      </section>
+
+      <div class="guide-two-columns">
+        <section class="guide-section guide-setup" aria-labelledby="guideSetupTitle">
+          <span class="eyebrow">PRIMERA PUESTA EN MARCHA</span>
+          <h3 id="guideSetupTitle">Comprueba tu equipo</h3>
+          <p>Marca cada punto cuando esté preparado. La lista se guarda solo en este navegador.</p>
+          <label><input type="checkbox" data-guide-check="account"> Cuenta de EficIA activa y datos del técnico completos.</label>
+          <label><input type="checkbox" data-guide-check="ce3x"> CE³X 3.2 instalado en Windows.</label>
+          <label><input type="checkbox" data-guide-check="assistant"> Asistente local iniciado y carpeta autorizada.</label>
+          <label><input type="checkbox" data-guide-check="autofirma"> AutoFirma y certificado digital disponibles.</label>
+          <div class="guide-setup-progress"><span id="guideSetupProgress">0 de 4 preparados</span><progress id="guideSetupBar" value="0" max="4"></progress></div>
+        </section>
+
+        <section class="guide-section guide-shortcuts" aria-labelledby="guideShortcutsTitle">
+          <span class="eyebrow">ACCESOS DIRECTOS</span>
+          <h3 id="guideShortcutsTitle">¿Qué quieres hacer?</h3>
+          <button type="button" data-guide-action="new"><span aria-hidden="true">＋</span><span><strong>Crear un expediente</strong><small>Empieza desde una referencia catastral o un CEX.</small></span></button>
+          <button type="button" data-guide-action="capture"><span aria-hidden="true">◌</span><span><strong>Capturar datos de visita</strong><small>Selecciona un expediente y usa texto o dictado.</small></span></button>
+          <button type="button" data-guide-action="settings"><span aria-hidden="true">⚙</span><span><strong>Configurar el ordenador</strong><small>Carpeta local y datos del técnico.</small></span></button>
+        </section>
+      </div>
+
+      <section class="guide-section guide-help" aria-labelledby="guideHelpTitle">
+        <span class="eyebrow">SOLUCIONES RÁPIDAS</span>
+        <h3 id="guideHelpTitle">Si algo no funciona</h3>
+        <div class="guide-faq-grid">
+          <details><summary>Catastro no trae datos</summary><p>Comprueba que la referencia tenga 20 caracteres. Algunas referencias colectivas o recientes pueden requerir completar datos manualmente.</p></details>
+          <details><summary>No aparece la fachada</summary><p>Street View depende de que Google tenga imagen disponible en esa ubicación. Los datos catastrales pueden cargarse aunque no exista fotografía.</p></details>
+          <details><summary>CE³X no se abre</summary><p>Hazlo desde un ordenador Windows. Comprueba que CE³X 3.2 y el asistente local estén iniciados y que la carpeta configurada sea la misma.</p></details>
+          <details><summary>El XML no es válido</summary><p>EficIA requiere el XML 3.0 generado por CE³X 3.2. Un XML 2.0 antiguo se rechaza para evitar una presentación incorrecta.</p></details>
+          <details><summary>¿Dónde están los archivos?</summary><p>El CEX, XML y PDF quedan en la carpeta local del expediente. Supabase guarda los datos y el estado, no ejecuta CE³X ni custodia tu certificado digital.</p></details>
+          <details><summary>¿EficIA calcula la calificación?</summary><p>No. EficIA prepara y organiza el expediente; el cálculo y la calificación oficial los realiza CE³X 3.2 en el ordenador.</p></details>
+        </div>
+      </section>
     </section>
   </main>
 
@@ -403,7 +492,7 @@
   <script src="cex-32.js?v=20261113-fotovoltaica-mensual"></script>
   <script src="estimation-model.js?v=20261106-window"></script>
   <script src="review-model.js?v=20261106-window"></script>
-  <script src="workspace.js?v=20261108-certificate-versions"></script>
+  <script src="workspace.js?v=20261214-user-guide"></script>
   <script src="app.js?v=20261213-ce3x-guide"></script>
   <script src="estimation-ui.js?v=20261108-report-preflight"></script>
   <script src="references-ui.js?v=20261106-window"></script>
