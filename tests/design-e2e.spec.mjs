@@ -58,9 +58,31 @@ try {
   await page.evaluate(() => { document.querySelector('#authGate').hidden = true; });
   await page.screenshot({ path: join(shotDir, '05-dashboard-oscuro.png'), fullPage: true });
 
+  check('La Guía del usuario está en el menú', await page.locator('#workspaceGuide').isVisible());
+  await page.locator('#workspaceGuide').click();
+  check('La guía se abre como sección propia', await page.locator('#userGuideView').isVisible()
+    && await page.locator('#pageTitle').innerText() === 'Guía del usuario');
+  const guideText = await page.locator('#userGuideView').innerText();
+  check('Distingue claramente móvil y ordenador', guideText.includes('MÓVIL O TABLET')
+    && guideText.includes('ORDENADOR WINDOWS') && guideText.includes('SOLO PC'));
+  check('Explica el traspaso entre dispositivos', guideText.includes('misma cuenta')
+    && guideText.includes('continúa el mismo expediente'));
+  check('Incluye puesta en marcha y ayuda de incidencias', await page.locator('[data-guide-check]').count() === 4
+    && await page.locator('.guide-faq-grid details').count() >= 6);
+  await page.locator('[data-guide-check="ce3x"]').check();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => { document.querySelector('#authGate').hidden = true; });
+  check('La lista de puesta en marcha se conserva', await page.locator('[data-guide-check="ce3x"]').isChecked());
+  await page.screenshot({ path: join(shotDir, '09-guia-usuario-escritorio.png'), fullPage: true });
+
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(150);
+  check('La guía detecta la vista móvil', await page.locator('#guideDeviceBadge').innerText() === 'MÓVIL O TABLET');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 5);
   check('Sin scroll horizontal en móvil', !overflow);
+  await page.screenshot({ path: join(shotDir, '10-guia-usuario-movil.png'), fullPage: true });
+
+  await page.locator('#workspaceHome').click();
   await page.screenshot({ path: join(shotDir, '06-dashboard-oscuro-movil.png'), fullPage: true });
 
   await page.locator('#newBtn').click();
@@ -84,7 +106,7 @@ try {
     text.includes('EficIA prepara el CEX') && text.includes('CE³X calcula y genera el XML') && text.includes('EficIA genera el PDF')));
   check('El flujo deja la firma en manos del certificador', await page.locator('#ce3xProcessGuide').textContent().then(text =>
     text.includes('firma con su certificado digital') && text.includes('no custodia el certificado digital')));
-  check('La guía muestra CE³X 3.2 y XML 3.0', await page.locator('.ce3x-version-badge').innerText() === 'CE³X 3.2 · XML 3.0');
+  check('La guía muestra CE³X 3.2 y XML 3.0', await page.locator('#ce3xProcessGuide .ce3x-version-badge').innerText() === 'CE³X 3.2 · XML 3.0');
   const xmlVersionValidation = await page.evaluate(() => {
     const parse = version => new DOMParser().parseFromString(`<DatosEnergeticosDelEdificio version="${version}"/>`, 'application/xml');
     let oldRejected = false;
