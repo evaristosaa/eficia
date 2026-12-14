@@ -1,6 +1,6 @@
 # Revisión de diseño y automatización de Catastro — EficIA
 
-Fecha: 2026-12-13
+Fecha: 2026-12-14
 
 ## Cambios aplicados
 
@@ -16,6 +16,10 @@ Fecha: 2026-12-13
 - Guía visible y dinámica del proceso EficIA → CE³X 3.2 → XML 3.0 → PDF → registro en la Junta.
 - Requisitos locales y responsabilidad de la firma explicados sin custodiar el certificado digital.
 - Validación previa a la emisión: XML 2.0 rechazado y XML 3.0 aceptado.
+- Sección propia **Guía del usuario** en el menú, enlazable con `#guia`.
+- Separación explícita de funciones disponibles en móvil/tablet y tareas que requieren Windows.
+- Ruta completa del inmueble al registro con etiquetas por dispositivo.
+- Checklist persistente de primera puesta en marcha, accesos directos y seis soluciones rápidas.
 
 ## Decisión sobre Catastro
 
@@ -27,7 +31,7 @@ Fecha: 2026-12-13
 
 ## Verificación
 
-Ejecutado `tests/design-e2e.spec.mjs`: **21/21 pruebas correctas**.
+Ejecutado `tests/design-e2e.spec.mjs`: **28/28 pruebas correctas**.
 
 - Carga local correcta.
 - Detección, cambio y persistencia del tema.
@@ -36,6 +40,7 @@ Ejecutado `tests/design-e2e.spec.mjs`: **21/21 pruebas correctas**.
 - Catastro no copia datos del inmueble al domicilio del cliente.
 - Selector de alta y opciones avanzadas verificados.
 - Flujo CEX/XML/PDF, firma del certificador y progreso dinámico verificados.
+- Navegación a la guía, distinción móvil/ordenador y persistencia del checklist verificadas.
 - Vista móvil sin desbordamiento horizontal.
 - Sin errores JavaScript.
 
@@ -45,3 +50,5 @@ Capturas:
 - `tests/screenshots/06-dashboard-oscuro-movil.png`
 - `tests/screenshots/07-nuevo-expediente-movil.png`
 - `tests/screenshots/08-flujo-ce3x-movil.png`
+- `tests/screenshots/09-guia-usuario-escritorio.png`
+- `tests/screenshots/10-guia-usuario-movil.png`
