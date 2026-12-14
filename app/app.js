@@ -857,11 +857,16 @@ function renderTabs() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'tab' + (sectionItem.id === state.activeSection ? ' active' : '');
-    button.textContent = sectionItem.label;
-    if (SECTIONS.includes(sectionItem) && selectedRecord()) {
-      const completion = sectionCompletion(selectedRecord(), sectionItem.id);
+    const record = selectedRecord();
+    const completion = record ? tabCompletion(record, sectionItem) : null;
+    if (completion) {
       button.dataset.completion = completion.state;
-      button.title = sectionCompletionMessage(completion) || completionLabel(completion) + ' · ' + completion.completed + '/' + completion.total;
+      const stateLabel = completionLabel(completion);
+      button.innerHTML = `<span class="tab-label">${escapeHtml(sectionItem.label)}</span><small>${escapeHtml(stateLabel)} · ${completion.completed}/${completion.total}</small>`;
+      button.title = sectionCompletionMessage(completion) || stateLabel + ' · ' + completion.completed + '/' + completion.total;
+      button.setAttribute('aria-label', sectionItem.label + ', ' + stateLabel);
+    } else {
+      button.textContent = sectionItem.label;
     }
     button.addEventListener('click', () => {
       state.activeSection = sectionItem.id;
@@ -870,6 +875,21 @@ function renderTabs() {
     });
     sectionTabs.appendChild(button);
   });
+}
+
+function tabCompletion(record, sectionItem) {
+  if (SECTIONS.includes(sectionItem)) return sectionCompletion(record, sectionItem.id);
+  if (sectionItem.id === 'report') {
+    const required = [
+      ['admin.informe.fechaVisita', 'Fecha de visita'],
+      ['admin.informe.observaciones', 'Pruebas, comprobaciones e inspecciones'],
+    ];
+    const missing = required.filter(([path]) => !hasValue(record?.data?.[path])).map(([, label]) => label);
+    const completed = required.length - missing.length;
+    return {completed, total: required.length, done: !missing.length, state: !missing.length ? 'done' : completed ? 'partial' : 'missing', issue: '', missing};
+  }
+  const available = Boolean(certificateResult(record)?.rating?.length || desktopReportResults.get(record.id)?.rating?.length);
+  return {completed: available ? 1 : 0, total: 1, done: available, state: available ? 'done' : 'missing', issue: '', missing: available ? [] : ['Calificación pendiente de XML']};
 }
 
 function readDetailValues() {
@@ -3507,37 +3527,10 @@ function renderDesktopReportFlow(id) {
   const result = desktopReportResults.get(id);
   const saved = certificateResult(selectedRecord());
   document.querySelector('#openCertificateFolder').hidden = !saved;
-  node.hidden = !id;
+  node.hidden = !result && !saved;
   node.textContent = result
     ? 'Informe · ' + result.stage
-    : saved ? 'Informe · CEX, XML y PDF disponibles'
-    : 'Expediente → Revisión técnica → Cálculo CE³X → XML → PDF';
-  renderCe3xProcessGuide(result, saved);
-}
-
-function renderCe3xProcessGuide(result, saved) {
-  const guide = document.querySelector('#ce3xProcessGuide');
-  if (!guide) return;
-  const steps = [...guide.querySelectorAll('[data-ce3x-step]')];
-  steps.forEach(step => step.classList.remove('complete', 'current'));
-  const output = result?.output || (saved ? 'CERTIFICADO_GENERADO' : '');
-  let completed = 0;
-  let message = 'Siguiente paso: revisar los datos del expediente y generar el CEX.';
-  if (output === 'CEX_GENERADO') {
-    completed = 1;
-    message = 'CE³X está calculando el expediente y preparando el XML 3.0.';
-  } else if (output === 'XML_GENERADO') {
-    completed = 2;
-    message = 'XML recibido. EficIA está generando el PDF con el conversor oficial.';
-  } else if (output === 'CERTIFICADO_GENERADO' || saved) {
-    completed = 3;
-    message = 'CEX, XML y PDF disponibles. Revísalos antes de presentar y firmar en la Junta.';
-  }
-  steps.forEach((step, index) => {
-    if (index < completed) step.classList.add('complete');
-    else if (index === completed) step.classList.add('current');
-  });
-  document.querySelector('#ce3xProcessStatus').textContent = message;
+    : saved ? 'Informe · CEX, XML y PDF disponibles' : '';
 }
 
 function readDesktopRating(xml) {
