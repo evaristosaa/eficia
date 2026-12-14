@@ -102,6 +102,12 @@ try {
     document.querySelector('#detailView').hidden = false;
     renderCe3xProcessGuide({output: 'CERTIFICADO_GENERADO'}, null);
   });
+  const compactGuideBox = await page.locator('#ce3xProcessGuide').boundingBox();
+  check('El estado CE³X queda compacto por defecto', !await page.locator('.ce3x-process-details').getAttribute('open')
+    && compactGuideBox.height < 150, `${Math.round(compactGuideBox.height)} px`);
+  check('La ficha aparece antes que la ayuda de emisión', await page.locator('#recordTitle').evaluate(title =>
+    Boolean(title.compareDocumentPosition(document.querySelector('#ce3xProcessGuide')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+  await page.locator('.ce3x-process-details').evaluate(details => { details.open = true; });
   check('El flujo explica quién genera cada archivo', await page.locator('#ce3xProcessGuide').innerText().then(text =>
     text.includes('EficIA prepara el CEX') && text.includes('CE³X calcula y genera el XML') && text.includes('EficIA genera el PDF')));
   check('El flujo deja la firma en manos del certificador', await page.locator('#ce3xProcessGuide').textContent().then(text =>

@@ -20,6 +20,8 @@ Fecha: 2026-12-14
 - Separación explícita de funciones disponibles en móvil/tablet y tareas que requieren Windows.
 - Ruta completa del inmueble al registro con etiquetas por dispositivo.
 - Checklist persistente de primera puesta en marcha, accesos directos y seis soluciones rápidas.
+- El bloque de emisión CE³X queda reducido a una franja de estado; los cuatro pasos y requisitos se abren solo cuando el usuario los necesita.
+- La cabecera de la ficha aparece antes de la ayuda de emisión para llegar antes a los campos editables.
 
 ## Decisión sobre Catastro
 
@@ -31,7 +33,7 @@ Fecha: 2026-12-14
 
 ## Verificación
 
-Ejecutado `tests/design-e2e.spec.mjs`: **28/28 pruebas correctas**.
+Ejecutado `tests/design-e2e.spec.mjs`: **30/30 pruebas correctas**.
 
 - Carga local correcta.
 - Detección, cambio y persistencia del tema.
@@ -41,6 +43,7 @@ Ejecutado `tests/design-e2e.spec.mjs`: **28/28 pruebas correctas**.
 - Selector de alta y opciones avanzadas verificados.
 - Flujo CEX/XML/PDF, firma del certificador y progreso dinámico verificados.
 - Navegación a la guía, distinción móvil/ordenador y persistencia del checklist verificadas.
+- Estado CE³X compacto y ficha priorizada en el orden de lectura.
 - Vista móvil sin desbordamiento horizontal.
 - Sin errores JavaScript.
 
