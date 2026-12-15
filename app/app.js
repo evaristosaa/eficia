@@ -409,6 +409,10 @@ const storageMode = document.querySelector('#storageMode');
 const syncAlert = document.querySelector('#syncAlert');
 const configDialog = document.querySelector('#configDialog');
 const configForm = document.querySelector('#configForm');
+const confirmDialog = document.querySelector('#confirmDialog');
+const confirmDialogForm = document.querySelector('#confirmDialogForm');
+const cancelConfirmBtn = document.querySelector('#cancelConfirmBtn');
+const confirmActionBtn = document.querySelector('#confirmActionBtn');
 const copyDataDialog = document.querySelector('#copyDataDialog');
 const copyDataForm = document.querySelector('#copyDataForm');
 const copySourceSelect = document.querySelector('#copySourceSelect');
@@ -420,6 +424,17 @@ const newRecordHelp = document.querySelector('#newRecordHelp');
 const newRecordStatus = document.querySelector('#newRecordStatus');
 const createNewRecordBtn = document.querySelector('#createNewRecordBtn');
 const createNewRecordBtnLabel = document.querySelector('#createNewRecordBtnLabel');
+
+let pendingConfirmation = null;
+confirmDialogForm.addEventListener('submit', event => {
+  event.preventDefault();
+  settleConfirmation(true);
+});
+cancelConfirmBtn.addEventListener('click', () => settleConfirmation(false));
+confirmDialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  settleConfirmation(false);
+});
 
 document.querySelector('#newBtn').addEventListener('click', openNewRecordDialog);
 document.querySelector('#catastroBtn').addEventListener('click', loadCatastroForSelected);
@@ -1529,6 +1544,24 @@ function selectInitialChatRecord() {
   state.activeChatId = state.records[0]?.id || '';
 }
 
+function requestConfirmation({title, message, confirmLabel = 'Confirmar'}) {
+  if (pendingConfirmation) pendingConfirmation(false);
+  document.querySelector('#confirmDialogTitle').textContent = title;
+  document.querySelector('#confirmDialogMessage').textContent = message;
+  confirmActionBtn.textContent = confirmLabel;
+  if (!confirmDialog.open) confirmDialog.showModal();
+  requestAnimationFrame(() => cancelConfirmBtn.focus());
+  return new Promise(resolve => { pendingConfirmation = resolve; });
+}
+
+function settleConfirmation(confirmed) {
+  if (!pendingConfirmation) return;
+  const resolve = pendingConfirmation;
+  pendingConfirmation = null;
+  if (confirmDialog.open) confirmDialog.close(confirmed ? 'confirmed' : 'cancelled');
+  resolve(confirmed);
+}
+
 function showOperation(title, message, busy = true) {
   const dialog = document.querySelector('#operationDialog');
   const close = document.querySelector('#closeOperationBtn');
@@ -2289,7 +2322,11 @@ async function deleteSelectedRecord() {
     return;
   }
   const label = recordLabel(record);
-  const confirmed = window.confirm(`Vas a eliminar el expediente "${label}" de ${window.EficiaStore ? 'EficIA' : 'Google Sheets'}. ¿Seguimos?`);
+  const confirmed = await requestConfirmation({
+    title: 'Eliminar expediente',
+    message: `Vas a eliminar “${label}” de EficIA. Esta acción no se puede deshacer.`,
+    confirmLabel: 'Eliminar expediente',
+  });
   if (!confirmed) return;
 
   try {
