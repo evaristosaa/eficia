@@ -24,6 +24,7 @@ Fecha: 2026-12-14
 - Nombre del expediente, botonera y epígrafes agrupados en una cabecera fija durante el desplazamiento.
 - Botonera en una sola fila desplazable para no cubrir la ficha en móvil.
 - Cada epígrafe muestra estado, color y avance: pendiente, en curso o completado.
+- La eliminación usa un diálogo propio de EficIA, coherente con el tema claro/oscuro, en vez de la confirmación nativa del navegador.
 
 ## Decisión sobre Catastro
 
@@ -35,7 +36,7 @@ Fecha: 2026-12-14
 
 ## Verificación
 
-Ejecutado `tests/design-e2e.spec.mjs`: **30/30 pruebas correctas**.
+Ejecutado `tests/design-e2e.spec.mjs`: **34/34 pruebas correctas**.
 
 - Carga local correcta.
 - Detección, cambio y persistencia del tema.
@@ -46,6 +47,7 @@ Ejecutado `tests/design-e2e.spec.mjs`: **30/30 pruebas correctas**.
 - Validación XML 3.0 y rechazo de XML 2.0 verificados.
 - Navegación a la guía, distinción móvil/ordenador y persistencia del checklist verificadas.
 - Cabecera fija, orden nombre-acciones-epígrafes y estados de las seis secciones verificados.
+- Confirmación de eliminación, cancelación segura y borrado confirmado verificados sin diálogos nativos.
 - Vista móvil sin desbordamiento horizontal.
 - Sin errores JavaScript.
 
@@ -58,3 +60,4 @@ Capturas:
 - `tests/screenshots/09-guia-usuario-escritorio.png`
 - `tests/screenshots/10-guia-usuario-movil.png`
 - `tests/screenshots/11-ficha-sticky-movil.png`
+- `tests/screenshots/12-confirmar-eliminacion-movil.png`

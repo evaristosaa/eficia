@@ -17,7 +17,9 @@ try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, colorScheme: 'dark' });
   const page = await context.newPage();
   const pageErrors = [];
+  const nativeDialogs = [];
   page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('dialog', async dialog => { nativeDialogs.push(dialog.type()); await dialog.dismiss(); });
 
   const response = await page.goto(baseUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
   await page.waitForTimeout(1500);
@@ -133,6 +135,18 @@ try {
   check('La emisión rechaza XML 2.0 y admite XML 3.0', xmlVersionValidation.oldRejected && xmlVersionValidation.currentAccepted);
   check('La ficha fija no provoca scroll horizontal en móvil', !await page.evaluate(() =>
     document.documentElement.scrollWidth > document.documentElement.clientWidth + 5));
+  await page.evaluate(() => { window.EficiaStore = {remove: async id => { window.__removedRecordId = id; }}; });
+  await page.locator('#deleteRecordBtn').click();
+  check('Eliminar usa un diálogo EficIA, no el del navegador', await page.locator('#confirmDialog').isVisible() && nativeDialogs.length === 0);
+  check('La confirmación advierte que no se puede deshacer', await page.locator('#confirmDialogMessage').innerText().then(text =>
+    text.includes('Vivienda de prueba') && text.includes('no se puede deshacer')));
+  check('Cancelar conserva el expediente', await page.locator('#cancelConfirmBtn').click().then(() =>
+    page.evaluate(() => !document.querySelector('#confirmDialog').open && state.records.length === 1)));
+  await page.locator('#deleteRecordBtn').click();
+  await page.screenshot({ path: join(shotDir, '12-confirmar-eliminacion-movil.png'), fullPage: false });
+  await page.locator('#confirmActionBtn').click();
+  await page.waitForTimeout(100);
+  check('Confirmar elimina el expediente', await page.evaluate(() => window.__removedRecordId === 'test-sticky-detail' && state.records.length === 0));
   check('Sin errores JavaScript', pageErrors.length === 0, pageErrors.join(' | '));
 } finally {
   await browser.close();

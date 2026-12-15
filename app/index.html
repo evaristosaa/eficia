@@ -244,6 +244,18 @@
     <p id="operationMessage" role="status" aria-live="polite"></p>
     <div class="form-actions"><button id="closeOperationBtn" type="button" hidden>Aceptar</button></div>
   </dialog>
+  <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogMessage">
+    <form id="confirmDialogForm" method="dialog">
+      <span class="confirm-dialog-icon" aria-hidden="true">!</span>
+      <span class="eyebrow">CONFIRMAR ACCIÓN</span>
+      <h2 id="confirmDialogTitle">Confirmar</h2>
+      <p id="confirmDialogMessage"></p>
+      <div class="form-actions confirm-dialog-actions">
+        <button id="cancelConfirmBtn" type="button" class="secondary">Cancelar</button>
+        <button id="confirmActionBtn" type="submit" class="confirm-danger">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="configDialog">
     <form method="dialog" id="configForm">

@@ -1049,3 +1049,68 @@ html[data-theme="dark"] .badge.CERTIFICADO_GENERADO {
   .detail-inline-status { margin-inline: 12px; }
   .section-fields { scroll-margin-top: 180px; }
 }
+
+/* Destructive confirmations use EficIA's visual language, never browser chrome. */
+.confirm-dialog {
+  width: min(440px, calc(100vw - 28px));
+}
+
+.confirm-dialog form {
+  display: grid;
+  gap: 10px;
+}
+
+.confirm-dialog-icon {
+  align-items: center;
+  background: color-mix(in srgb, var(--error) 14%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--error) 35%, var(--line));
+  border-radius: 50%;
+  color: var(--error);
+  display: inline-flex;
+  font-size: 19px;
+  font-weight: 850;
+  height: 42px;
+  justify-content: center;
+  margin-bottom: 4px;
+  width: 42px;
+}
+
+.confirm-dialog .eyebrow {
+  color: var(--error);
+  margin: 0;
+}
+
+.confirm-dialog h2 {
+  color: var(--text);
+  margin: 0;
+}
+
+.confirm-dialog p {
+  color: var(--muted);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.confirm-dialog-actions {
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 16px;
+}
+
+button.confirm-danger {
+  background: var(--error);
+  border-color: var(--error);
+  color: #fff;
+}
+
+button.confirm-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--error) 86%, #000);
+  border-color: color-mix(in srgb, var(--error) 86%, #000);
+}
+
+@media (max-width: 480px) {
+  .confirm-dialog { padding: 21px; }
+  .confirm-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .confirm-dialog-actions button { width: 100%; }
+}
